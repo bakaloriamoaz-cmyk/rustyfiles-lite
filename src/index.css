@@ -1,0 +1,425 @@
+@import "tailwindcss";
+
+:root {
+  --chrome: #f3f3f3;
+  --chrome-2: #eaeaea;
+  --surface: #ffffff;
+  --surface-2: #f9f9f9;
+  --line: #e4e4e4;
+  --line-strong: #cccccc;
+  --hover: #f3f3f3;
+  --press: #e5e5e5;
+  --sel: #cce8ff;
+  --sel-line: #99d1ff;
+  --text: #1a1a1a;
+  --text-2: #5f6368;
+  --text-3: #6e6e6e;
+  --accent: #0078d7;
+  --accent-2: #005fb8;
+  --accent-text: #ffffff;
+  --danger: #c42b1c;
+  --menu: #ffffff;
+  --menu-hi: #cce8ff;
+  --scroll: #c9c9c9;
+  --scroll-hover: #a6a6a6;
+  --scroll-track: #f0f0f0;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  color-scheme: light;
+}
+
+.dark {
+  --chrome: #1f1f1f;
+  --chrome-2: #262626;
+  --surface: #1f1f1f;
+  --surface-2: #272727;
+  --line: #3a3a3a;
+  --line-strong: #4d4d4d;
+  --hover: #2e2e2e;
+  --press: #383838;
+  --sel: #0d4f8c;
+  --sel-line: #2b7fd4;
+  --text: #ffffff;
+  --text-2: #b0b0b0;
+  --text-3: #8a8a8a;
+  --accent: #60cdff;
+  --accent-2: #8fdcff;
+  --accent-text: #06283a;
+  --danger: #ff7b6e;
+  --menu: #2b2b2b;
+  --menu-hi: #0d4f8c;
+  --scroll: #5a5a5a;
+  --scroll-hover: #7a7a7a;
+  --scroll-track: #2b2b2b;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", "Open Sans", system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  background: #0b1a2b;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mono {
+  font-family: "JetBrains Mono", ui-monospace, "Consolas", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- window chrome ---------- */
+.chrome {
+  background: var(--chrome);
+}
+.surface {
+  background: var(--surface);
+}
+.hair {
+  border-color: var(--line);
+}
+
+.ico-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  min-width: 26px;
+  padding: 0 5px;
+  border-radius: 2px;
+  color: var(--text);
+  transition: background 90ms linear;
+}
+.ico-btn:hover {
+  background: var(--hover);
+}
+.ico-btn:active {
+  background: var(--press);
+}
+.ico-btn[disabled] {
+  color: var(--text-3);
+  opacity: 0.5;
+  pointer-events: none;
+}
+.ico-btn.on {
+  background: var(--sel);
+  color: var(--text);
+}
+
+.cmd {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 2px;
+  font-size: 12px;
+  color: var(--text);
+  white-space: nowrap;
+  transition: background 90ms linear;
+}
+.cmd:hover {
+  background: var(--hover);
+}
+.cmd:active {
+  background: var(--press);
+}
+.cmd.accent {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.cmd.accent:hover {
+  background: var(--accent-2);
+}
+
+.caption {
+  width: 46px;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 80ms linear;
+}
+.caption:hover {
+  background: var(--press);
+}
+.caption.close:hover {
+  background: #c42b1c;
+  color: #ffffff;
+}
+
+/* ---------- tabs ---------- */
+.tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  min-width: 116px;
+  max-width: 208px;
+  padding: 0 8px 0 10px;
+  font-size: 12px;
+  color: var(--text-2);
+  border-right: 1px solid var(--line);
+  cursor: default;
+  user-select: none;
+}
+.tab:hover {
+  background: var(--hover);
+}
+.tab.active {
+  background: var(--surface);
+  color: var(--text);
+}
+.tab.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: var(--accent);
+}
+
+/* ---------- rows ---------- */
+.row {
+  display: grid;
+  align-items: center;
+  height: 26px;
+  font-size: 12.5px;
+  cursor: default;
+  user-select: none;
+  /* inset ring instead of a border, so rows and the column header share
+     exactly the same column widths */
+  box-shadow: inset 0 0 0 1px transparent;
+}
+.row:hover {
+  background: var(--hover);
+}
+.row.sel {
+  background: var(--sel);
+  box-shadow: inset 0 0 0 1px var(--sel-line);
+}
+.row.sel:hover {
+  background: var(--sel);
+}
+.row.cut {
+  opacity: 0.45;
+}
+
+/* selection, also for grid / list / cards tiles that are not .row */
+.sel {
+  background: var(--sel);
+  border-color: var(--sel-line);
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding-right: 8px;
+  font-size: 12.5px;
+  cursor: default;
+  user-select: none;
+  border: 1px solid transparent;
+  color: var(--text);
+}
+.nav-item:hover {
+  background: var(--hover);
+}
+.nav-item.active {
+  background: var(--sel);
+  border-color: var(--sel-line);
+}
+
+.crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 5px;
+  border-radius: 2px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.crumb:hover {
+  background: var(--hover);
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 28px;
+  padding: 0 10px 0 8px;
+  font-size: 12.5px;
+  width: 100%;
+  text-align: left;
+  color: var(--text);
+}
+.menu-item:hover:not(:disabled) {
+  background: var(--menu-hi);
+}
+.menu-item:disabled {
+  color: var(--text-3);
+}
+.menu-sep {
+  height: 1px;
+  background: var(--line);
+  margin: 4px 0;
+}
+
+.field {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  font-size: 12.5px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 2px;
+  outline: none;
+}
+.field:focus {
+  border-color: var(--accent);
+}
+
+/* ---------- scrollbars, Win10 style ---------- */
+::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+::-webkit-scrollbar-track {
+  background: var(--scroll-track);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scroll);
+  border: 4px solid var(--scroll-track);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scroll-hover);
+}
+::-webkit-scrollbar-corner {
+  background: var(--scroll-track);
+}
+
+/* ---------- motion: fast, machined ---------- */
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes dialog {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.pop {
+  animation: pop 90ms ease-out;
+}
+.fade {
+  animation: fade 120ms ease-out;
+}
+.dialog {
+  animation: dialog 110ms ease-out;
+}
+.meter-fill {
+  transition: width 420ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ---------- dense helpers ---------- */
+.no-sb::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+.no-sb {
+  scrollbar-width: none;
+}
+
+.gd {
+  grid-template-columns: minmax(150px, 1fr) 146px 166px 96px;
+}
+
+@media (max-width: 960px) {
+  .gd {
+    grid-template-columns: minmax(110px, 1fr) 104px !important;
+  }
+  .col-date,
+  .col-type {
+    display: none !important;
+  }
+}
+
+@media (max-width: 1080px) {
+  .preview {
+    display: none !important;
+  }
+}
+
+/* toolbar buttons that may drop out on narrow screens (unlayered on purpose,
+   so they win over the component classes) */
+@media (max-width: 1240px) {
+  .drop-1 {
+    display: none !important;
+  }
+}
+@media (max-width: 980px) {
+  .drop-2 {
+    display: none !important;
+  }
+}
+@media (max-width: 760px) {
+  .drop-3 {
+    display: none !important;
+  }
+}
+
+@media (max-width: 860px) {
+  .sidebar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 20;
+    display: none !important;
+    box-shadow: var(--shadow);
+  }
+  .sidebar.show {
+    display: flex !important;
+  }
+}

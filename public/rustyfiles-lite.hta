@@ -1,0 +1,2087 @@
+﻿<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="x-ua-compatible" content="ie=edge" />
+<title>rustyfiles-lite</title>
+<HTA:APPLICATION
+  ID="rf"
+  APPLICATIONNAME="rustyfiles-lite"
+  BORDER="thick"
+  CAPTION="yes"
+  MAXIMIZEBUTTON="yes"
+  MINIMIZEBUTTON="yes"
+  SINGLEINSTANCE="yes"
+  SCROLL="no"
+  SYSMENU="yes"
+/>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;padding:0;overflow:hidden}
+body{position:relative;display:block;font-family:"Segoe UI","Open Sans",Arial,sans-serif;font-size:12.5px;color:#1a1a1a;background:#ffffff}
+button{font-family:inherit;font-size:inherit;color:inherit;margin:0}
+input{font-family:inherit;font-size:inherit}
+.mono{font-family:Consolas,"JetBrains Mono",monospace}
+
+/* ---------- frame ---------- */
+#title{position:absolute;top:0;left:0;right:0;height:34px;background:#f3f3f3;border-bottom:1px solid #e4e4e4;overflow:hidden}
+#brand{position:absolute;top:9px;left:8px;width:16px;height:16px;border-radius:2px;background:#0078d7}
+#brand:after{content:"";position:absolute;left:3px;top:5px;width:10px;height:7px;background:#fff;border-radius:1px}
+#tabs{position:absolute;left:32px;right:404px;top:0;height:34px;overflow:hidden}
+.tab{position:relative;display:inline-block;height:34px;line-height:34px;max-width:190px;padding:0 8px 0 10px;margin-right:1px;
+     color:#5f6368;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:top;cursor:default;border-right:1px solid #e4e4e4}
+.tab:hover{background:#eaeaea}
+.tab.on{background:#fff;color:#1a1a1a}
+.tab.on:before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:#0078d7}
+.tab .x{display:inline-block;width:16px;text-align:center;margin-left:6px;color:#5f6368}
+.tab .x:hover{background:#d8d8d8}
+#newtab{display:inline-block;width:28px;height:34px;line-height:34px;text-align:center;color:#5f6368;cursor:default;vertical-align:top}
+#newtab:hover{background:#eaeaea}
+#rambox{position:absolute;right:140px;top:0;height:34px;line-height:34px;font-size:11px;color:#5f6368;white-space:nowrap}
+#ramval{color:#005fb8;font-family:Consolas,monospace;font-weight:bold}
+#rambar{display:inline-block;width:72px;height:5px;background:#dcdcdc;vertical-align:1px;margin:0 6px}
+#ramfill{display:block;height:5px;width:2%;background:#0078d7}
+#rammax{font-family:Consolas,monospace;color:#5f6368}
+#caption{position:absolute;right:0;top:0;height:34px}
+
+#addr{position:absolute;top:34px;left:0;right:0;height:38px;background:#f3f3f3;border-bottom:1px solid #e4e4e4;overflow:hidden}
+.ib{position:absolute;top:6px;height:26px;min-width:26px;padding:0 6px;background:transparent;border:0;cursor:default;font-size:15px;line-height:26px}
+.ib:hover{background:#e2e2e2}
+.ib[disabled]{color:#a8a8a8}
+#bback{left:6px}#bfwd{left:36px}#bup{left:66px}#bref{right:236px}
+#crumbs{position:absolute;left:96px;right:270px;top:6px;height:26px;background:#fff;border:1px solid #cccccc;overflow:hidden;white-space:nowrap;line-height:24px;padding-left:4px;cursor:text}
+.cr{display:inline-block;padding:0 5px;color:#1a1a1a;cursor:default}
+.cr:hover{background:#eaeaea}
+.sep{display:inline-block;color:#8a8a8a;padding:0 1px}
+#pathedit{position:absolute;left:96px;right:270px;top:6px;height:26px;border:1px solid #0078d7;padding:0 5px;font-family:Consolas,monospace;font-size:12px;display:none}
+#q{position:absolute;right:8px;top:6px;width:222px;height:26px;border:1px solid #cccccc;background:#fff;padding:0 8px;font-size:12px}
+#q:focus{border-color:#0078d7}
+
+#cmds{position:absolute;top:72px;left:0;right:0;min-height:34px;background:#f3f3f3;border-bottom:1px solid #e4e4e4;overflow:hidden;padding:3px 6px;line-height:0}
+#cmds .cmd{line-height:26px}
+.cmd{display:inline-block;height:26px;line-height:26px;padding:0 8px;background:transparent;border:0;cursor:default;font-size:12px;white-space:nowrap;vertical-align:top;margin-right:1px}
+.cmd:hover{background:#e2e2e2}
+.cmd.on{background:#cce8ff}
+.cmd[disabled]{color:#a8a8a8}
+.vsep{display:inline-block;width:1px;height:18px;background:#dcdcdc;margin:4px 6px;vertical-align:top}
+.gi{display:inline-block;width:14px;height:14px;margin-right:5px;vertical-align:-2px;position:relative}
+
+#main{position:absolute;top:106px;left:0;right:0;bottom:24px;overflow:hidden}
+#nav{position:absolute;top:0;left:0;bottom:0;width:218px;background:#f9f9f9;border-right:1px solid #e4e4e4;overflow-y:auto;overflow-x:hidden}
+.nv{position:relative;height:26px;line-height:26px;white-space:nowrap;overflow:hidden;padding-right:8px;cursor:default;border:1px solid transparent}
+.nv:hover{background:#f0f0f0}
+.nv.on{background:#cce8ff;border-color:#99d1ff}
+.nv .tw{position:absolute;left:4px;top:0;width:14px;height:26px;line-height:26px;text-align:center;color:#5f6368;font-size:9px}
+.nv .lb{display:inline-block;vertical-align:top;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+.nv.hd{font-weight:bold;color:#5f6368}
+.nv.sp{height:9px}
+#navfoot{border-top:1px solid #e4e4e4;background:#fff;padding:8px 9px}
+#navfoot .bar{height:7px;background:#dcdcdc;margin:5px 0 3px}
+#navfoot .bar i{display:block;height:7px;background:#0078d7}
+#navfoot .ln{font-size:10.5px;color:#6e6e6e;white-space:nowrap}
+#navfoot .ln b{float:right;font-weight:normal;font-family:Consolas,monospace}
+
+#listcol{position:absolute;top:0;left:218px;right:0;bottom:0;overflow:hidden;background:#fff}
+body.noprev #listcol{right:0}
+body.noprev #preview{display:none}
+body.nonav #nav{display:none}
+body.nonav #listcol{left:0}
+.pane{position:absolute;top:0;bottom:0;left:0;right:0;overflow:hidden}
+#pane1{display:none}
+body.dual #pane1{display:block}
+body.dual #pane0{right:50%}
+body.dual #pane1{left:50%;border-left:1px solid #e4e4e4}
+.pane .ph{position:absolute;top:0;left:0;right:0;height:22px;overflow:hidden;background:#f9f9f9;border-bottom:1px solid #e4e4e4;font-family:Consolas,monospace;font-size:11px;line-height:22px;padding:0 8px;color:#5f6368;white-space:nowrap;text-overflow:ellipsis;display:none}
+body.dual .pane .ph{display:block}
+.pane .hd{position:absolute;top:0;left:0;right:0;height:26px;background:#f9f9f9;border-bottom:1px solid #e4e4e4;overflow:hidden}
+.pane .sc{position:absolute;top:26px;left:0;right:0;bottom:0;overflow:auto}
+.pane .tl{position:absolute;top:0;left:0;right:0;bottom:0;overflow:auto;padding:8px;display:none}
+.pane .em{position:absolute;top:0;left:0;right:0;bottom:0;display:none;text-align:center;padding-top:90px;color:#5f6368}
+body.dual .pane .hd{top:22px}
+body.dual .pane .sc{top:48px}
+body.dual .pane .tl{top:22px}
+body.tileview .pane .hd{display:none}
+body.tileview .pane .sc{display:none}
+body.tileview .pane .tl{display:block}
+table.list{width:100%;border-collapse:collapse;table-layout:fixed}
+table.list th{height:26px;padding:0 8px;text-align:left;font-weight:normal;color:#5f6368;font-size:12px;border-right:1px solid #ececec;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:default}
+table.list th:hover{background:#ececec}
+table.list th .ar{color:#0078d7;font-size:9px;margin-left:4px}
+table.list td{height:26px;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;border:1px solid transparent;cursor:default}
+table.list tr{height:26px}
+table.list tr:hover td{background:#f3f3f3}
+table.list tr.sel td{background:#cce8ff;border-color:#99d1ff}
+table.list tr.cut td{opacity:.45}
+td.num{text-align:right;font-family:Consolas,monospace;font-size:11.5px;color:#5f6368}
+td.dim{color:#5f6368}
+.em .big{font-size:30px;color:#b8b8b8;margin-bottom:8px}
+.em .t{font-size:13px;color:#1a1a1a;margin-bottom:4px}
+.em button{margin-top:10px;height:26px;padding:0 10px;border:1px solid #cccccc;background:#f3f3f3;cursor:default}
+.em button:hover{background:#e2e2e2}
+
+.cell{position:relative;display:inline-block;vertical-align:top;margin:0 6px 6px 0;border:1px solid transparent;cursor:default;overflow:hidden;text-align:center}
+.cell.g{width:104px;height:96px;padding:8px 4px 4px}
+.cell.l{width:230px;height:56px;padding:6px;text-align:left}
+.cell.c{width:100%;height:56px;padding:6px;text-align:left}
+.cell:hover{background:#f3f3f3}
+.cell.sel{background:#cce8ff;border-color:#99d1ff}
+.cell.cut{opacity:.45}
+.cell .nm{font-size:11.5px;line-height:14px;word-wrap:break-word;overflow:hidden}
+.cell.l .nm,.cell.c .nm{font-size:12.5px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell .sub{font-size:11px;color:#5f6368;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.icn{position:relative;display:inline-block;vertical-align:middle}
+.fic{width:11px;height:14px;background:#fff;border:1px solid #a6a6a6;position:relative}
+.fic i{position:absolute;left:0;bottom:0;width:100%;height:4px}
+.fol{width:16px;height:12px;background:#f6c453;position:relative;border-radius:1px}
+.fol:before{content:"";position:absolute;top:-3px;left:0;width:7px;height:4px;background:#f6c453;border-radius:1px 1px 0 0}
+.fol:after{content:"";position:absolute;left:0;top:3px;width:100%;height:9px;background:#ffd97a;border-radius:0 1px 1px 1px}
+.thumb{display:block;width:100%;height:56px;background:#000;border:1px solid #e4e4e4}
+.cell.g .thumb{height:52px}
+.ren{width:100%;height:20px;border:1px solid #0078d7;padding:0 2px;font-size:12px}
+
+#preview{position:absolute;top:0;right:0;bottom:0;width:296px;background:#fff;border-left:1px solid #e4e4e4;overflow-y:auto;overflow-x:hidden}
+#pvhead{height:30px;line-height:30px;padding:0 8px;background:#f9f9f9;border-bottom:1px solid #e4e4e4;font-size:12px;color:#5f6368;position:relative}
+#pvhead button{position:absolute;right:4px;top:4px;width:22px;height:22px;border:0;background:transparent;cursor:default}
+#pvhead button:hover{background:#e2e2e2}
+#pvbody{padding:12px}
+#pvbody .box{border:1px solid #e4e4e4;background:#f9f9f9;text-align:center;padding:14px}
+#pvbody img{display:block;width:100%;border:1px solid #e4e4e4}
+#pvbody pre{margin:0;padding:8px;font-family:Consolas,monospace;font-size:11px;line-height:15px;white-space:pre-wrap;word-break:break-all;color:#5f6368;max-height:210px;overflow:auto;text-align:left}
+#pvname{font-size:13px;font-weight:bold;margin-top:10px;word-wrap:break-word}
+#pvtype{font-size:11.5px;color:#5f6368;margin-bottom:8px}
+#pvdl{width:100%;margin-top:8px}
+#pvdl .r{display:block;font-size:12px;margin-bottom:5px;word-wrap:break-word}
+#pvdl .r b{display:inline-block;width:76px;color:#5f6368;font-weight:normal}
+#pvdl .r span{font-family:Consolas,monospace;font-size:11.5px}
+
+#status{position:absolute;left:0;right:0;bottom:0;height:24px;background:#f3f3f3;border-top:1px solid #e4e4e4;font-size:11.5px;overflow:hidden;white-space:nowrap}
+#stl{position:absolute;left:10px;top:0;line-height:24px;color:#1a1a1a}
+#stl b{font-weight:bold}
+#stl i{font-style:normal;color:#5f6368;margin-left:12px}
+#str{position:absolute;right:10px;top:0;line-height:24px;color:#5f6368;font-family:Consolas,monospace}
+#str b{color:#005fb8;font-weight:normal}
+#str .bar{display:inline-block;width:84px;height:6px;background:#dcdcdc;vertical-align:-1px;margin:0 6px}
+#str .bar i{display:block;height:6px;background:#0078d7}
+
+/* ---------- overlays ---------- */
+#menu{position:fixed;z-index:90;display:none;min-width:224px;background:#fff;border:1px solid #cccccc;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:3px}
+.mi{height:28px;line-height:28px;padding:0 10px;white-space:nowrap;cursor:default;font-size:12.5px}
+.mi:hover{background:#cce8ff}
+.mi[disabled]{color:#a8a8a8}
+.mi[disabled]:hover{background:transparent}
+.msep{height:1px;background:#e4e4e4;margin:4px 0}
+#scrim{position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.3);z-index:80;display:none}
+.dlg{position:absolute;left:50%;top:14%;width:560px;max-width:92%;max-height:76%;background:#fff;border:1px solid #cccccc;box-shadow:0 12px 34px rgba(0,0,0,.3);z-index:81;display:none;overflow:hidden}
+.dlg .dh{height:32px;line-height:32px;background:#f3f3f3;border-bottom:1px solid #e4e4e4;padding:0 8px;font-size:12.5px;position:relative}
+.dlg .dh button{position:absolute;right:0;top:0;width:44px;height:32px;border:0;background:transparent;cursor:default}
+.dlg .dh button:hover{background:#c42b1c;color:#fff}
+.dlg .db{padding:14px;overflow:auto;max-height:60vh;font-size:12.5px}
+.dlg .df{padding:10px 14px;border-top:1px solid #e4e4e4;background:#f3f3f3;text-align:right}
+.dlg .df button{height:24px;min-width:76px;border:1px solid #cccccc;background:#f3f3f3;margin-left:6px;cursor:default}
+.dlg .df button:hover{background:#e2e2e2}
+.dlg .df button.pri{background:#0078d7;border-color:#0078d7;color:#fff}
+.dlg .df button.pri:hover{background:#005fb8}
+.dlg h3{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#6e6e6e;margin:14px 0 6px;font-weight:normal}
+.dlg h3:first-child{margin-top:0}
+.req{display:block;font-size:12.5px;padding:5px 0;border-bottom:1px solid #f0f0f0}
+.req b{display:inline-block;width:130px;color:#5f6368;font-weight:normal}
+.cmdpre{background:#f9f9f9;border:1px solid #e4e4e4;padding:10px;font-family:Consolas,monospace;font-size:11.5px;white-space:pre-wrap;word-break:break-all;margin:0}
+.hero{position:relative;height:132px;background:#0b1a2b;color:#fff;padding:16px;overflow:hidden}
+.hero .n{font-family:Consolas,monospace;font-size:44px;font-weight:bold;line-height:1}
+.hero .t{font-size:12px;color:#cfe3f5;max-width:330px;margin-top:6px}
+.hero .b{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8fbde8;margin-bottom:6px}
+.keys{width:100%;border-collapse:collapse}
+.keys td{padding:4px 0;border-bottom:1px solid #f0f0f0;font-size:12.5px}
+.keys td:first-child{font-family:Consolas,monospace;color:#005fb8;width:170px}
+#look{position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(6,10,16,.88);z-index:70;display:none;color:#fff}
+#look .lh{height:38px;line-height:38px;padding:0 12px;border-bottom:1px solid rgba(255,255,255,.16);font-size:13px;font-weight:bold}
+#look .lf{position:absolute;left:0;right:0;bottom:0;height:34px;line-height:34px;text-align:center;border-top:1px solid rgba(255,255,255,.16);font-size:11.5px;color:#c8c8c8}
+#look .lb{position:absolute;left:0;right:0;top:38px;bottom:34px;padding:18px;text-align:center;overflow:auto}
+#look img{max-width:100%;max-height:100%;border:1px solid rgba(255,255,255,.25)}
+#look pre{display:inline-block;text-align:left;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.16);padding:14px;font-family:Consolas,monospace;font-size:12.5px;line-height:17px;white-space:pre-wrap;word-break:break-all;max-width:100%;max-height:100%;overflow:auto;margin:0}
+#look .np{color:#dcdcdc;font-size:14px}
+#toasts{position:absolute;right:12px;bottom:32px;z-index:95;width:320px}
+.toast{background:#fff;border:1px solid #cccccc;box-shadow:0 8px 24px rgba(0,0,0,.22);margin-top:8px;padding:10px 12px;font-size:12.5px;position:relative}
+.toast:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#0078d7}
+.toast button{border:0;background:transparent;color:#005fb8;font-weight:bold;padding:4px 0 0;cursor:default;font-size:12px}
+#palette{position:absolute;left:50%;top:12%;width:560px;max-width:92%;background:#fff;border:1px solid #cccccc;box-shadow:0 12px 34px rgba(0,0,0,.3);z-index:82;display:none}
+#palette .pi{width:100%;height:44px;border:0;border-bottom:1px solid #e4e4e4;padding:0 14px;font-size:14px}
+#palette .pl{max-height:300px;overflow:auto;padding:4px 0}
+#palette .pr{height:32px;line-height:32px;padding:0 14px;font-size:13px;cursor:default}
+#palette .pr.on{background:#cce8ff}
+#palette .pr em{font-style:normal;color:#5f6368;font-family:Consolas,monospace;font-size:11px;float:right;margin-top:6px}
+#palette .sec{font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:#8a8a8a;padding:6px 14px 2px}
+
+/* ---------- dark theme ---------- */
+body.dark{color:#ffffff;background:#1f1f1f}
+body.dark #title,body.dark #addr,body.dark #cmds,body.dark #status{background:#1f1f1f;border-color:#3a3a3a}
+body.dark .tab{color:#b0b0b0;border-color:#3a3a3a}
+body.dark .tab:hover{background:#2d2d2d}
+body.dark .tab.on{background:#1f1f1f;color:#fff}
+body.dark .tab .x{color:#b0b0b0}
+body.dark .tab .x:hover{background:#454545}
+body.dark #newtab{color:#b0b0b0}
+body.dark #newtab:hover,body.dark .ib:hover,body.dark .cmd:hover,body.dark .em button:hover{background:#2e2e2e}
+body.dark .ib[disabled],body.dark .cmd[disabled]{color:#6e6e6e}
+body.dark #crumbs{background:#1f1f1f;border-color:#4d4d4d;color:#fff}
+body.dark .cr{color:#fff}
+body.dark .cr:hover{background:#2e2e2e}
+body.dark #pathedit,body.dark #q{background:#1f1f1f;border-color:#4d4d4d;color:#fff}
+body.dark #nav{background:#272727;border-color:#3a3a3a}
+body.dark .nv{border-color:transparent}
+body.dark .nv:hover{background:#2e2e2e}
+body.dark .nv.on{background:#0d4f8c;border-color:#2b7fd4}
+body.dark .nv.hd,body.dark .nv .tw{color:#b0b0b0}
+body.dark #navfoot{background:#1f1f1f;border-color:#3a3a3a}
+body.dark #navfoot .ln{color:#8a8a8a}
+body.dark #navfoot .bar{background:#3a3a3a}
+body.dark #listcol,body.dark #preview{background:#1f1f1f;border-color:#3a3a3a}
+body.dark .pane .hd,body.dark .pane .ph,body.dark #pvhead{background:#272727;border-color:#3a3a3a;color:#b0b0b0}
+body.dark table.list th{color:#b0b0b0;border-color:#3a3a3a}
+body.dark table.list th:hover,body.dark table.list tr:hover td{background:#2e2e2e}
+body.dark table.list tr.sel td{background:#0d4f8c;border-color:#2b7fd4}
+body.dark td.num,body.dark td.dim{color:#b0b0b0}
+body.dark .cell:hover{background:#2e2e2e}
+body.dark .cell.sel{background:#0d4f8c;border-color:#2b7fd4}
+body.dark .fic{background:#3a3a3a;border-color:#6e6e6e}
+body.dark .thumb{border-color:#3a3a3a}
+body.dark #pvbody .box{background:#272727;border-color:#3a3a3a}
+body.dark #pvbody pre{color:#b0b0b0;background:#272727;border-color:#3a3a3a}
+body.dark #pvtype,body.dark #pvdl .r b{color:#b0b0b0}
+body.dark .dlg,body.dark #palette,body.dark .toast,body.dark #menu{background:#2b2b2b;border-color:#4d4d4d;color:#fff}
+body.dark .dlg .dh,body.dark .dlg .df{background:#1f1f1f;border-color:#3a3a3a}
+body.dark .dlg .df button,body.dark .em button{background:#1f1f1f;border-color:#4d4d4d;color:#fff}
+body.dark .dlg .df button:hover,body.dark .em button:hover{background:#2e2e2e}
+body.dark .dlg .df button.pri{background:#0078d7;border-color:#0078d7}
+body.dark .mi:hover,body.dark #palette .pr.on{background:#0d4f8c}
+body.dark .msep,body.dark .req,body.dark .keys td,body.dark #palette .pi{border-color:#3a3a3a}
+body.dark .cmdpre,body.dark .keys{background:#272727}
+body.dark .cmdpre{border-color:#3a3a3a}
+body.dark .dlg h3,body.dark #palette .sec{color:#8a8a8a}
+body.dark .req b,body.dark .em{color:#b0b0b0}
+body.dark .em .t{color:#fff}
+body.dark .em .big{color:#4d4d4d}
+body.dark #rambox{color:#b0b0b0}
+body.dark #ramval,body.dark #str b{color:#8fdcff}
+body.dark #rambar,body.dark #str .bar{background:#3a3a3a}
+body.dark #stl i,body.dark #str{color:#b0b0b0}
+body.dark .keys td:first-child{color:#8fdcff}
+body.dark .dlg .df button.pri:hover{background:#2b9af0}
+body.dark .toast button{color:#8fdcff}
+body.dark #look{background:rgba(0,0,0,.9)}
+
+@media (max-width:1180px){.drop1{display:none}}
+@media (max-width:980px){.drop2{display:none}}
+@media (max-width:900px){#rambox{display:none}#tabs{right:60px}}
+@media (max-width:860px){#nav{display:none}#preview{display:none}#listcol{left:0}#crumbs,#pathedit{right:8px}#bref{display:none}#q{width:150px}}
+</style>
+</head>
+<body>
+<div id="title">
+  <div id="brand"></div>
+  <div id="tabs"></div>
+  <div id="rambox">RAM <span id="ramval">--</span><span id="rambar"><i id="ramfill"></i></span><span id="rammax">/ 2048 MB</span></div>
+</div>
+
+<div id="addr">
+  <button class="ib" id="bback" title="Back (Alt+Left)">&#8592;</button>
+  <button class="ib" id="bfwd" title="Forward (Alt+Right)">&#8594;</button>
+  <button class="ib" id="bup" title="Up one level (Alt+Up)">&#8593;</button>
+  <div id="crumbs" title="Click to edit the path (Ctrl+L)"></div>
+  <input id="pathedit" />
+  <button class="ib" id="bref" title="Refresh (F5)">&#8635;</button>
+  <input id="q" placeholder="Search" />
+</div>
+
+<div id="cmds">
+  <button class="cmd" id="btnnew" onclick="showMenu('new',event)"><span class="gi fol" style="width:14px;height:11px"></span>New</button>
+  <span class="vsep"></span>
+  <button class="cmd" onclick="cmd('cut')" title="Cut (Ctrl+X)">Cut</button>
+  <button class="cmd" onclick="cmd('copy')" title="Copy (Ctrl+C)">Copy</button>
+  <button class="cmd" onclick="cmd('paste')" title="Paste (Ctrl+V)">Paste</button>
+  <button class="cmd drop1" onclick="cmd('rename')" title="Rename (F2)">Rename</button>
+  <button class="cmd drop1" onclick="cmd('delete')" title="Delete (Del)">Delete</button>
+  <button class="cmd drop1" onclick="cmd('props')" title="Properties">Properties</button>
+  <span class="vsep"></span>
+  <button class="cmd" id="v-details" onclick="cmd('view:details')" title="Details (Ctrl+Shift+1)">Details</button>
+  <button class="cmd" id="v-grid" onclick="cmd('view:grid')" title="Grid (Ctrl+Shift+2)">Grid</button>
+  <button class="cmd" id="v-list" onclick="cmd('view:list')" title="List (Ctrl+Shift+3)">List</button>
+  <button class="cmd" id="v-cards" onclick="cmd('view:cards')" title="Cards (Ctrl+Shift+4)">Cards</button>
+  <button class="cmd" id="btnsort" onclick="showMenu('sort',event)" title="Sort by">Sort</button>
+  <span class="vsep"></span>
+  <button class="cmd drop2" id="btnprev" onclick="cmd('toggle:preview')" title="Preview pane (Alt+P)">Preview</button>
+  <button class="cmd drop2" id="btnhidden" onclick="cmd('toggle:hidden')" title="Show hidden items (Ctrl+H)">Hidden</button>
+  <button class="cmd drop2" id="btndual" onclick="cmd('toggle:dual')" title="Dual pane (Ctrl+Shift+D)">Dual</button>
+  <button class="cmd" id="btnnav" onclick="cmd('toggle:nav')" title="Navigation pane">Nav</button>
+  <span class="vsep"></span>
+  <button class="cmd" id="btnundo" onclick="cmd('undo')" title="Undo (Ctrl+Z)">Undo</button>
+  <button class="cmd" onclick="cmd('palette')" title="Command palette (F1)">Commands</button>
+  <button class="cmd" onclick="showMenu('help',event)">Help</button>
+  <button class="cmd" id="btntheme" onclick="cmd('toggle:theme')" title="Light / dark">Theme</button>
+</div>
+
+<div id="main">
+  <div id="nav"></div>
+  <div id="listcol">
+    <div class="pane" id="pane0">
+      <div class="ph" id="ph0"></div>
+      <div class="hd">
+        <table class="list">
+          <colgroup>
+            <col style="width:44%" /><col style="width:18%" /><col style="width:24%" /><col style="width:14%" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th onclick="sortBy('name')">Name<span class="ar" data-k="name"></span></th>
+              <th onclick="sortBy('date')">Date modified<span class="ar" data-k="date"></span></th>
+              <th onclick="sortBy('type')">Type<span class="ar" data-k="type"></span></th>
+              <th onclick="sortBy('size')" style="text-align:right">Size<span class="ar" data-k="size"></span></th>
+            </tr>
+          </thead>
+        </table>
+      </div>
+      <div class="sc">
+        <table class="list">
+          <colgroup>
+            <col style="width:44%" /><col style="width:18%" /><col style="width:24%" /><col style="width:14%" />
+          </colgroup>
+          <tbody id="rows0"></tbody>
+        </table>
+      </div>
+      <div class="tl" id="tiles0"></div>
+      <div class="em" id="empty0"></div>
+    </div>
+    <div class="pane" id="pane1">
+      <div class="ph" id="ph1"></div>
+      <div class="hd">
+        <table class="list">
+          <colgroup>
+            <col style="width:44%" /><col style="width:18%" /><col style="width:24%" /><col style="width:14%" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th onclick="sortBy('name')">Name<span class="ar" data-k="name"></span></th>
+              <th onclick="sortBy('date')">Date modified<span class="ar" data-k="date"></span></th>
+              <th onclick="sortBy('type')">Type<span class="ar" data-k="type"></span></th>
+              <th onclick="sortBy('size')" style="text-align:right">Size<span class="ar" data-k="size"></span></th>
+            </tr>
+          </thead>
+        </table>
+      </div>
+      <div class="sc">
+        <table class="list">
+          <colgroup>
+            <col style="width:44%" /><col style="width:18%" /><col style="width:24%" /><col style="width:14%" />
+          </colgroup>
+          <tbody id="rows1"></tbody>
+        </table>
+      </div>
+      <div class="tl" id="tiles1"></div>
+      <div class="em" id="empty1"></div>
+    </div>
+  </div>
+  <div id="preview">
+    <div id="pvhead">Preview<button onclick="cmd('toggle:preview')" title="Close preview pane (Alt+P)">&#10005;</button></div>
+    <div id="pvbody"></div>
+  </div>
+</div>
+
+<div id="status">
+  <div id="stl"></div>
+  <div id="str"></div>
+</div>
+
+<div id="menu"></div>
+<div id="scrim" onclick="hideAll()"></div>
+
+<div class="dlg" id="dlg">
+  <div class="dh"><span id="dlgtitle">Dialog</span><button onclick="hideAll()">&#10005;</button></div>
+  <div class="db" id="dlgbody"></div>
+  <div class="df" id="dlgfoot"></div>
+</div>
+
+<div id="palette">
+  <input class="pi" id="pq" placeholder="Type a command or a folder name..." />
+  <div class="pl" id="plist"></div>
+</div>
+
+<div id="look">
+  <div class="lh" id="looktitle"></div>
+  <div class="lb" id="lookbody"></div>
+  <div class="lf">Space or Esc to close &#183; &#8592; &#8594; to browse &#183; double-click a file to open it with Windows</div>
+</div>
+
+<div id="toasts"></div>
+
+<script language="JScript">
+/* =====================================================================
+   rustyfiles-lite for Windows 10 — core
+   Plain ES5 JScript: runs inside mshta.exe, no runtime, no dependencies.
+   ===================================================================== */
+
+var SHELL = null, FS = null, WSH = null, BOOT_ERROR = null;
+try {
+  SHELL = new ActiveXObject("Shell.Application");
+  FS = new ActiveXObject("Scripting.FileSystemObject");
+  WSH = new ActiveXObject("WScript.Shell");
+} catch (e) {
+  BOOT_ERROR = e;
+}
+
+var BIN = "#10";
+var MAX_ROWS = 700;
+
+var state = {
+  panes: [],
+  active: 0,
+  dual: false,
+  view: "details",
+  preview: true,
+  nav: true,
+  hidden: false,
+  theme: "light",
+  query: "",
+  searching: false,
+  clip: null,
+  undo: [],
+  renaming: null,
+  elapsed: 1,
+  ram: 41.2
+};
+
+var quick = [];
+var drives = [];
+var currentCrumbs = [];
+var menuActions = [];
+var paletteRows = [];
+var paletteIdx = 0;
+var lookIdx = -1;
+
+/* ------------------------------ helpers ------------------------------ */
+
+function $(id) { return document.getElementById(id); }
+
+function esc(s) {
+  return String(s === null || s === undefined ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function extOf(name) {
+  var i = String(name).lastIndexOf(".");
+  return i > 0 ? String(name).substring(i + 1).toLowerCase() : "";
+}
+
+function fmtSize(b) {
+  if (b === null || b === undefined || isNaN(b) || b < 0) return "";
+  if (b < 1024) return b + " B";
+  var kb = b / 1024;
+  if (kb < 1024) return (kb < 10 ? Math.round(kb * 10) / 10 : Math.round(kb)) + " KB";
+  var mb = kb / 1024;
+  if (mb < 1024) return (mb < 10 ? Math.round(mb * 100) / 100 : Math.round(mb * 10) / 10) + " MB";
+  return Math.round(mb / 1024 * 100) / 100 + " GB";
+}
+
+function fmtDate(d) {
+  if (!d) return "";
+  var h = d.getHours(), m = d.getMinutes();
+  var ap = h >= 12 ? "PM" : "AM";
+  h = h % 12; if (h === 0) h = 12;
+  return (d.getMonth() + 1) + "/" + d.getDate() + "/" + d.getFullYear() + ", " + h + ":" + (m < 10 ? "0" : "") + m + " " + ap;
+}
+
+function isImage(n) { return /\.(jpg|jpeg|png|gif|bmp)$/i.test(n); }
+function isText(n) { return /\.(txt|md|log|ini|cfg|conf|bat|cmd|ps1|js|css|html|htm|xml|json|toml|yaml|yml|csv|rtf)$/i.test(n); }
+function isArchive(n) { return /\.(zip|rar|7z|cab|iso|jar|gz|bz2)$/i.test(n); }
+function fileUrl(p) {
+  return encodeURI("file:///" + String(p).replace(/\\/g, "/")).replace(/"/g, "%22").replace(/'/g, "%27");
+}
+
+function typeOf(it) {
+  if (it.type) return it.type;
+  var e = extOf(it.name);
+  var map = {
+    txt: "Text Document", md: "Markdown File", log: "Log File", ini: "Configuration settings",
+    exe: "Application", dll: "Application Extension", jpg: "JPEG image", jpeg: "JPEG image",
+    png: "PNG image", gif: "GIF image", bmp: "Bitmap image", zip: "Compressed (zipped) Folder",
+    pdf: "PDF Document", docx: "Microsoft Word Document", doc: "Microsoft Word Document",
+    xlsx: "Microsoft Excel Worksheet", xls: "Microsoft Excel Worksheet",
+    pptx: "Microsoft PowerPoint Presentation", mp3: "MP3 audio file", mp4: "MP4 video file",
+    lnk: "Shortcut", ttf: "TrueType font file", ps1: "Windows PowerShell script", "": "File"
+  };
+  if (it.folder) return "File folder";
+  return map[e] || (e ? e.toUpperCase() + " file" : "File");
+}
+
+function typeColor(it) {
+  if (it.folder) return "";
+  var e = extOf(it.name);
+  if (e === "exe" || e === "dll" || e === "msi") return "#2b7cd3";
+  if (e === "jpg" || e === "jpeg" || e === "png" || e === "gif" || e === "bmp") return "#2f9e6e";
+  if (e === "zip" || e === "rar" || e === "7z" || e === "cab") return "#e8a33d";
+  if (e === "pdf") return "#d13438";
+  if (e === "doc" || e === "docx" || e === "rtf") return "#2b579a";
+  if (e === "xls" || e === "xlsx" || e === "csv") return "#217346";
+  if (e === "ppt" || e === "pptx") return "#d24726";
+  if (e === "mp3" || e === "wav" || e === "flac") return "#744da9";
+  if (e === "mp4" || e === "mkv" || e === "avi") return "#1f4e79";
+  if (e === "lnk") return "#0078d7";
+  if (e === "ttf" || e === "otf") return "#333333";
+  return "#8a8a8a";
+}
+
+function iconHtml(it, scale) {
+  var s = scale || 1;
+  var st = s === 1 ? "" : ' style="display:inline-block;-ms-transform:scale(' + s + ');transform:scale(' + s + ')"';
+  if (it.folder) return '<span class="icn fol"' + st + '></span>';
+  return '<span class="icn fic"' + st + '><i style="background:' + typeColor(it) + '"></i></span>';
+}
+
+function pane() { return state.panes[state.active]; }
+function activeItems() { return state.panes[state.active].items || []; }
+
+function selectedItem() {
+  var p = pane();
+  if (!p.sel.length) return null;
+  var items = p.items || [];
+  for (var i = 0; i < items.length; i++) if (items[i].path === p.sel[0]) return items[i];
+  return null;
+}
+
+function itemByIndex(pi, i) {
+  var items = state.panes[pi].items || [];
+  return items[i] || null;
+}
+
+/* ------------------------------ known folders ------------------------------ */
+
+function getDownloads() {
+  try {
+    var p = WSH.RegRead("HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\User Shell Folders\\{374DE290-123F-4565-9164-39C4925E467B}");
+    p = WSH.ExpandEnvironmentStrings(p);
+    if (FS.FolderExists(p)) return p;
+  } catch (e) {}
+  try {
+    var desk = WSH.SpecialFolders("Desktop");
+    var p2 = FS.BuildPath(FS.GetParentFolderName(desk), "Downloads");
+    if (FS.FolderExists(p2)) return p2;
+  } catch (e2) {}
+  return null;
+}
+
+function safeSpecial(name) {
+  try { var p = WSH.SpecialFolders(name); if (p && FS.FolderExists(p)) return p; } catch (e) {}
+  return null;
+}
+
+function loadKnown() {
+  quick = [];
+  function add(label, path) { if (path && FS.FolderExists(path)) quick.push({ label: label, path: path }); }
+  try { add("Desktop", FS.GetSpecialFolder(0).Path); } catch (e) {}
+  add("Downloads", getDownloads());
+  add("Documents", safeSpecial("Personal"));
+  add("Pictures", safeSpecial("My Pictures"));
+  add("Music", safeSpecial("My Music"));
+  add("Videos", safeSpecial("My Videos"));
+
+  drives = [];
+  try {
+    var d = new Enumerator(FS.Drives);
+    for (; !d.atEnd(); d.moveNext()) {
+      var drv = d.item();
+      if (!drv.IsReady) {
+        drives.push({ letter: drv.DriveLetter + ":", label: drv.DriveLetter + ":\\", total: 0, free: 0, ready: false });
+        continue;
+      }
+      drives.push({
+        letter: drv.DriveLetter + ":",
+        label: (drv.VolumeName ? drv.VolumeName + " (" + drv.DriveLetter + ":)" : drv.DriveLetter + ":\\"),
+        total: drv.TotalSize, free: drv.FreeSpace, ready: true
+      });
+    }
+  } catch (e2) {}
+}
+
+/* ------------------------------ listing ------------------------------ */
+
+function pseudoName(path) {
+  if (path === BIN) return "Recycle Bin";
+  if (path === "#0") return "Desktop";
+  return path;
+}
+
+function isNavigable(path) {
+  if (!path) return false;
+  if (path.charAt(0) === "#") return true;
+  try {
+    if (FS.FolderExists(path)) return true;
+    if (FS.FileExists(path) && isArchive(path)) return true;
+  } catch (e) {}
+  return false;
+}
+
+function readItems(path) {
+  var res = { items: [], denied: false, total: 0 };
+  if (path.charAt(0) === "#") {
+    var ns0 = null;
+    try { ns0 = SHELL.NameSpace(parseInt(path.substring(1), 10)); } catch (e) { ns0 = null; }
+    if (!ns0) { res.denied = true; return res; }
+    return fill(ns0, res);
+  }
+  var exists = false;
+  try { exists = FS.FolderExists(path) || (FS.FileExists(path) && isArchive(path)); } catch (e2) { exists = false; }
+  if (!exists) { res.denied = true; return res; }
+  var ns = null;
+  try { ns = SHELL.NameSpace(path); } catch (e3) { ns = null; }
+  if (!ns) { res.denied = true; return res; }
+  return fill(ns, res);
+}
+
+function fill(ns, res) {
+  var items;
+  try { items = ns.Items(); } catch (e) { res.denied = true; return res; }
+  var n = 0;
+  try { n = items.Count; } catch (e2) { res.denied = true; return res; }
+  res.total = n;
+  for (var i = 0; i < n && res.items.length < MAX_ROWS; i++) {
+    var it;
+    try { it = items.Item(i); } catch (e3) { continue; }
+    var attrs = 0;
+    try { attrs = it.Attributes; } catch (e4) {}
+    var hide = ((attrs & 2) !== 0) || ((attrs & 4) !== 0);
+    if (hide && !state.hidden) continue;
+    var folder = false;
+    try { folder = !!it.IsFolder; } catch (e5) { folder = false; }
+    var d = null;
+    try {
+      var raw = it.ModifyDate;
+      if (raw) { d = new Date(raw); if (isNaN(d.getTime())) d = null; }
+    } catch (e6) { d = null; }
+    var size = 0;
+    try { size = Number(it.Size); if (isNaN(size)) size = 0; } catch (e7) { size = 0; }
+    res.items.push({
+      name: String(it.Name),
+      path: String(it.Path),
+      folder: folder,
+      size: size,
+      date: d,
+      type: String(it.Type || "")
+    });
+  }
+  return res;
+}
+
+function sortItems(items, sort) {
+  var sign = sort.dir === "asc" ? 1 : -1;
+  items.sort(function (a, b) {
+    if (a.folder !== b.folder) return a.folder ? -1 : 1;
+    var r = 0;
+    if (sort.key === "name") {
+      var x = a.name.toLowerCase(), y = b.name.toLowerCase();
+      r = x < y ? -1 : (x > y ? 1 : 0);
+    } else if (sort.key === "size") {
+      r = a.size - b.size;
+    } else if (sort.key === "date") {
+      r = (a.date ? a.date.getTime() : 0) - (b.date ? b.date.getTime() : 0);
+    } else {
+      var tx = typeOf(a).toLowerCase(), ty = typeOf(b).toLowerCase();
+      r = tx < ty ? -1 : (tx > ty ? 1 : 0);
+      if (r === 0) { var nx = a.name.toLowerCase(), ny = b.name.toLowerCase(); r = nx < ny ? -1 : (nx > ny ? 1 : 0); }
+    }
+    return r * sign;
+  });
+  return items;
+}
+
+function loadPane(pi) {
+  var p = state.panes[pi];
+  var res = readItems(p.path);
+  p.denied = res.denied;
+  p.total = res.total;
+  p.all = res.items;
+  applyFilter(pi);
+}
+
+function applyFilter(pi) {
+  var p = state.panes[pi];
+  var list = (p.all || []).slice(0);
+  if (state.query) {
+    var q = state.query.toLowerCase();
+    var out = [];
+    for (var i = 0; i < list.length; i++) if (list[i].name.toLowerCase().indexOf(q) >= 0) out.push(list[i]);
+    list = out;
+  }
+  p.items = sortItems(list, p.sort);
+}
+
+/* ------------------------------ navigation ------------------------------ */
+
+function navigate(path, pi) {
+  if (pi === null || pi === undefined) pi = state.active;
+  if (!isNavigable(path)) { toast("Windows cannot find \u201C" + path + "\u201D. Check the spelling and try again."); return; }
+  var t0 = new Date().getTime();
+  var p = state.panes[pi];
+  p.path = path;
+  if (p.history[p.hi] !== path) {
+    p.history = p.history.slice(0, p.hi + 1);
+    p.history.push(path);
+    p.hi = p.history.length - 1;
+  }
+  p.sel = [];
+  p.anchor = null;
+  state.query = "";
+  state.searching = false;
+  $("q").value = "";
+  loadPane(pi);
+  state.elapsed = Math.max(1, new Date().getTime() - t0);
+  renderAll();
+}
+
+function goHistory(delta) {
+  var p = pane();
+  var h = p.hi + delta;
+  if (h < 0 || h >= p.history.length) return;
+  p.hi = h;
+  navigate(p.history[h], state.active);
+  p.hi = h;
+}
+
+function goUp() {
+  var p = pane();
+  if (p.path.charAt(0) === "#") return;
+  var parent = null;
+  try { parent = FS.GetParentFolderName(p.path); } catch (e) {}
+  if (parent && parent !== p.path) navigate(parent, state.active);
+}
+
+function newPane(path) {
+  return { path: path, history: [path], hi: 0, sel: [], anchor: null, sort: { key: "name", dir: "asc" }, items: [], all: [], total: 0, denied: false };
+}
+
+/* ------------------------------ selection ------------------------------ */
+
+function rowClick(pi, i, ev) {
+  ev = ev || window.event;
+  if (state.renaming) return;
+  var p = state.panes[pi];
+  var it = itemByIndex(pi, i);
+  if (!it) return;
+  var changed = state.active !== pi;
+  state.active = pi;
+  var ids = [];
+  for (var k = 0; k < p.items.length; k++) ids.push(p.items[k].path);
+  var sel;
+  if (ev.shiftKey && p.anchor) {
+    var a = ids.indexOf(p.anchor), b = ids.indexOf(it.path);
+    if (a >= 0 && b >= 0) sel = ids.slice(Math.min(a, b), Math.max(a, b) + 1);
+    else sel = [it.path];
+  } else if (ev.ctrlKey) {
+    sel = p.sel.slice(0);
+    var at = sel.indexOf(it.path);
+    if (at >= 0) sel.splice(at, 1); else sel.push(it.path);
+    p.anchor = it.path;
+  } else {
+    sel = [it.path];
+    p.anchor = it.path;
+  }
+  p.sel = sel;
+  if (changed) renderAll();
+  else { renderList(pi); renderPreview(); renderStatus(); }
+}
+
+function rowOpen(pi, i) {
+  var it = itemByIndex(pi, i);
+  if (!it) return;
+  state.active = pi;
+  if (it.folder || isArchive(it.name)) { navigate(it.path, pi); return; }
+  try { WSH.Run('"' + it.path + '"', 1, false); toast("Opened \u201C" + it.name + "\u201D with Windows."); }
+  catch (e) { toast("Windows cannot open \u201C" + it.name + "\u201D: " + e.message); }
+}
+
+function selectAll() {
+  var p = pane();
+  var ids = [];
+  for (var i = 0; i < p.items.length; i++) ids.push(p.items[i].path);
+  p.sel = ids;
+  renderList(state.active);
+  renderStatus();
+}
+
+function clearSel() {
+  var p = pane();
+  if (!p.sel.length) return;
+  p.sel = [];
+  renderList(state.active);
+  renderPreview();
+  renderStatus();
+}
+
+function moveSel(delta, extend) {
+  var p = pane();
+  if (!p.items.length) return;
+  var ids = [];
+  for (var i = 0; i < p.items.length; i++) ids.push(p.items[i].path);
+  var cur = p.sel.length ? ids.indexOf(p.sel[0]) : -1;
+  var next;
+  if (delta === "end") next = ids.length - 1;
+  else if (delta === "home") next = 0;
+  else if (delta > 0) next = Math.min(ids.length - 1, cur + 1);
+  else next = Math.max(0, cur <= 0 ? 0 : cur - 1);
+  if (next < 0) next = 0;
+  if (extend && p.anchor) {
+    var a = ids.indexOf(p.anchor);
+    p.sel = ids.slice(Math.min(a, next), Math.max(a, next) + 1);
+  } else {
+    p.sel = [ids[next]];
+    p.anchor = ids[next];
+  }
+  renderList(state.active);
+  renderPreview();
+  renderStatus();
+  scrollSelIntoView();
+}
+
+function scrollSelIntoView() {
+  var p = pane();
+  if (!p.sel.length) return;
+  var idx = -1, i;
+  for (i = 0; i < p.items.length; i++) if (p.items[i].path === p.sel[0]) { idx = i; break; }
+  if (idx < 0) return;
+  var el = document.getElementById("row_" + state.active + "_" + idx);
+  if (el && el.scrollIntoView) { try { el.scrollIntoView(false); } catch (e) {} }
+}
+
+/* ------------------------------ rendering ------------------------------ */
+
+function applyBody() {
+  var c = [];
+  if (state.theme === "dark") c.push("dark");
+  if (!state.preview) c.push("noprev");
+  if (state.dual) c.push("dual");
+  if (!state.nav) c.push("nonav");
+  if (state.view !== "details") c.push("tileview");
+  document.body.className = c.join(" ");
+}
+
+function layoutMain() {
+  var cmds = $("cmds");
+  if (cmds) $("main").style.top = (34 + 38 + cmds.offsetHeight) + "px";
+}
+
+function renderAll() {
+  applyBody();
+  renderTabs();
+  renderNav();
+  renderAddress();
+  renderList(0);
+  if (state.dual) renderList(1);
+  renderPreview();
+  renderStatus();
+  renderButtons();
+  layoutMain();
+}
+
+function renderButtons() {
+  var p = pane();
+  var views = ["details", "grid", "list", "cards"];
+  for (var i = 0; i < views.length; i++) {
+    var b = $("v-" + views[i]);
+    if (b) b.className = state.view === views[i] ? "cmd on" : "cmd";
+  }
+  $("btnprev").className = state.preview ? "cmd on" : "cmd";
+  $("btnhidden").className = state.hidden ? "cmd on" : "cmd";
+  $("btndual").className = state.dual ? "cmd on" : "cmd";
+  $("btnnav").className = state.nav ? "cmd on" : "cmd";
+  $("btnundo").disabled = state.undo.length === 0;
+  $("bback").disabled = p.hi <= 0;
+  $("bfwd").disabled = p.hi >= p.history.length - 1;
+  $("bup").disabled = p.path.charAt(0) === "#";
+  var ars = document.getElementsByTagName("span");
+  for (var j = 0; j < ars.length; j++) {
+    var s = ars[j];
+    if (s.className === "ar") s.innerHTML = (s.getAttribute("data-k") === p.sort.key) ? (p.sort.dir === "asc" ? "&#9650;" : "&#9660;") : "";
+  }
+}
+
+function renderTabs() {
+  var h = "";
+  for (var i = 0; i < state.panes.length; i++) {
+    var p = state.panes[i];
+    var label = p.path.charAt(0) === "#" ? pseudoName(p.path) : (p.path.split("\\").pop() || p.path);
+    h += '<div class="tab' + (i === state.active ? " on" : "") + '" onclick="switchTab(' + i + ')" title="' + esc(p.path) + '">' +
+      esc(label) + '<span class="x" onclick="closeTab(' + i + ',event)">&#10005;</span></div>';
+  }
+  h += '<span id="newtab" onclick="addTab()" title="New tab (Ctrl+T)">+</span>';
+  $("tabs").innerHTML = h;
+}
+
+function switchTab(i) {
+  if (i === state.active) return;
+  state.active = i;
+  state.query = "";
+  $("q").value = "";
+  renderAll();
+}
+
+function addTab() {
+  var src = pane();
+  state.panes.push(newPane(src.path));
+  state.active = state.panes.length - 1;
+  renderAll();
+}
+
+function closeTab(i) {
+  if (state.panes.length === 1) { toast("This is the last tab \u2014 the window stays open."); return; }
+  state.panes.splice(i, 1);
+  if (state.active >= state.panes.length) state.active = state.panes.length - 1;
+  renderAll();
+}
+
+function sectionHtml(title, rows) {
+  var h = '<div class="nv hd" onclick="toggleSection(\'' + title + '\')"><span class="tw">&#9662;</span><span class="lb">' + esc(title) + '</span></div>';
+  h += rows;
+  return h;
+}
+
+var openSections = { quick: true, pc: true };
+function toggleSection(k) { openSections[k] = !openSections[k]; renderNav(); }
+
+function navRow(path, label, icon, depth, extra) {
+  var on = pane().path === path ? " on" : "";
+  var pad = 22 + depth * 14;
+  var js = jsStr(path);
+  return '<div class="nv' + on + '" style="padding-left:' + pad + 'px" onclick="navigate(\'' + js + '\')" ' +
+    'oncontextmenu="navMenu(\'' + js + '\',event)" title="' + esc(path) + '">' +
+    '<span class="lb">' + icon + esc(label) + '</span>' + (extra || "") + '</div>';
+}
+
+function renderNav() {
+  var h = "";
+  var i;
+  h += '<div class="nv hd" onclick="toggleSection(\'quick\')"><span class="tw">' + (openSections.quick ? "&#9662;" : "&#9656;") + '</span><span class="lb">Quick access</span></div>';
+  if (openSections.quick) {
+    for (i = 0; i < quick.length; i++) h += navRow(quick[i].path, quick[i].label, '<span class="icn fol" style="margin-right:6px"></span>', 1);
+  }
+  h += '<div class="nv hd" onclick="toggleSection(\'pc\')"><span class="tw">' + (openSections.pc ? "&#9662;" : "&#9656;") + '</span><span class="lb">This PC</span></div>';
+  if (openSections.pc) {
+    for (i = 0; i < drives.length; i++) {
+      var d = drives[i];
+      var pct = d.total ? Math.round((d.total - d.free) / d.total * 100) : 0;
+      var bar = d.ready ? '<div style="position:absolute;left:22px;right:8px;bottom:2px;height:3px;background:#dcdcdc"><i style="display:block;height:3px;width:' + pct + '%;background:#0078d7"></i></div>' : "";
+      h += '<div class="nv' + (pane().path === d.letter + "\\" ? " on" : "") + '" style="padding-left:22px;height:30px;line-height:22px" ' +
+        'onclick="navigate(\'' + jsStr(d.letter + "\\") + '\')" title="' + esc(d.label) + (d.ready ? " \u2014 " + fmtSize(d.free) + " free" : " \u2014 no media") + '">' +
+        '<span class="lb"><span class="icn" style="display:inline-block;width:14px;height:9px;background:#5b6b8c;margin-right:6px;vertical-align:1px"></span>' + esc(d.label) + '</span>' + bar + '</div>';
+    }
+    for (i = 0; i < quick.length; i++) h += navRow(quick[i].path, quick[i].label, '<span class="icn fol" style="margin-right:6px"></span>', 1);
+  }
+  h += '<div class="nv sp"></div>';
+  h += navRow(BIN, "Recycle Bin", '<span class="icn" style="display:inline-block;width:12px;height:12px;border:1.5px solid #0078d7;margin-right:7px;vertical-align:-2px"></span>', 0);
+
+  var used = 0, total = 0;
+  for (i = 0; i < drives.length; i++) if (drives[i].ready && drives[i].letter === "C:") { total = drives[i].total; used = total - drives[i].free; }
+  var p2 = total ? Math.round(used / total * 100) : 0;
+  h += '<div id="navfoot"><div class="ln">Local Disk (C:)<b>' + fmtSize(total - used) + ' free</b></div>' +
+    '<div class="bar"><i style="width:' + p2 + '%"></i></div>' +
+    '<div class="ln">' + fmtSize(total) + ' total<b>' + p2 + '% used</b></div>' +
+    '<div class="ln" style="border-top:1px solid #e4e4e4;margin-top:7px;padding-top:6px">rustyfiles-lite 0.3.0<b>win10-x64</b></div></div>';
+
+  $("nav").innerHTML = h;
+}
+
+function crumbsOf(path) {
+  if (path.charAt(0) === "#") return [{ label: pseudoName(path), path: path }];
+  if (path.indexOf("\\\\") === 0) return [{ label: path, path: path }];
+  var parts = path.split("\\");
+  var out = [], acc = "";
+  for (var i = 0; i < parts.length; i++) {
+    if (i === 0) acc = parts[0];
+    else acc = acc + "\\" + parts[i];
+    out.push({ label: parts[i], path: acc });
+  }
+  return out;
+}
+
+function renderAddress() {
+  var p = pane();
+  currentCrumbs = crumbsOf(p.path);
+  var h = "";
+  for (var i = 0; i < currentCrumbs.length; i++) {
+    if (i > 0) h += '<span class="sep">&#9656;</span>';
+    h += '<span class="cr" onclick="gotoCrumb(' + i + ')" title="' + esc(currentCrumbs[i].path) + '">' + esc(currentCrumbs[i].label) + '</span>';
+  }
+  $("crumbs").innerHTML = h;
+  $("pathedit").value = p.path;
+  $("q").placeholder = "Search " + (currentCrumbs.length ? currentCrumbs[currentCrumbs.length - 1].label : "");
+}
+
+function gotoCrumb(i) { navigate(currentCrumbs[i].path, state.active); }
+
+function editPath() {
+  var el = $("pathedit");
+  el.value = pane().path;
+  el.style.display = "block";
+  el.focus();
+  el.select();
+}
+
+function commitPath() {
+  var el = $("pathedit");
+  var v = el.value;
+  el.style.display = "none";
+  if (!v || v === pane().path) return;
+  navigate(v, state.active);
+}
+
+function dateCell(it) { return '<td class="dim">' + esc(fmtDate(it.date)) + '</td>'; }
+
+function sizeCell(it) {
+  if (it.folder && !isArchive(it.name)) return '<td class="num"></td>';
+  return '<td class="num">' + esc(fmtSize(it.size)) + '</td>';
+}
+
+function renderList(pi) {
+  if (state.renaming) return;
+  var p = state.panes[pi];
+  var items = p.items || [];
+  var rows = "", tiles = "", i;
+  for (i = 0; i < items.length; i++) {
+    var it = items[i];
+    var on = p.sel.indexOf(it.path) >= 0;
+    var cls = (on ? "sel" : "") + (state.clip && state.clip.mode === "cut" && state.clip.paths.indexOf(it.path) >= 0 ? " cut" : "");
+    var safe = esc(it.name);
+    if (state.view === "details") {
+      rows += '<tr id="row_' + pi + '_' + i + '" class="' + cls + '" onclick="rowClick(' + pi + ',' + i + ',event)" ' +
+        'ondblclick="rowOpen(' + pi + ',' + i + ')" oncontextmenu="rowMenu(' + pi + ',' + i + ',event)" title="' + safe + '">' +
+        '<td>' + iconHtml(it, 1) + ' ' + safe + '</td>' + dateCell(it) +
+        '<td class="dim">' + esc(typeOf(it)) + '</td>' + sizeCell(it) + '</tr>';
+    } else {
+      var media = (isImage(it.name) && !it.folder)
+        ? '<img class="thumb" src="' + fileUrl(it.path) + '" onerror="imgFail(this)" />'
+        : iconHtml(it, state.view === "grid" ? 2.4 : 1.6);
+      var sub = state.view === "grid" ? "" : '<div class="sub">' + esc(typeOf(it)) + (it.folder && !isArchive(it.name) ? "" : " \u00B7 " + esc(fmtSize(it.size))) + '</div>';
+      tiles += '<div class="cell ' + (state.view === "grid" ? "g" : state.view === "list" ? "l" : "c") + " " + cls + '" ' +
+        'id="row_' + pi + '_' + i + '" onclick="rowClick(' + pi + ',' + i + ',event)" ondblclick="rowOpen(' + pi + ',' + i + ')" ' +
+        'oncontextmenu="rowMenu(' + pi + ',' + i + ',event)" title="' + safe + '">' +
+        media + '<div class="nm">' + safe + '</div>' + sub + '</div>';
+    }
+  }
+  var tbody = $("rows" + pi);
+  var tl = $("tiles" + pi);
+  if (tbody) tbody.innerHTML = rows;
+  if (tl) tl.innerHTML = tiles;
+  renderEmpty(pi);
+}
+
+function renderEmpty(pi) {
+  var p = state.panes[pi];
+  var el = $("empty" + pi);
+  if (!el) return;
+  var h = "";
+  if (state.query) {
+    h = '<div class="big">&#128269;</div><div class="t">No items match \u201C' + esc(state.query) + '\u201D</div>' +
+      '<div>Press Enter to search this folder\u2019s subfolders.</div>';
+  } else if (p.denied) {
+    h = '<div class="big">&#128274;</div><div class="t">Access is denied</div>' +
+      '<div>You don\u2019t have permission to open this folder. Run rustyfiles-lite as administrator to see it.</div>' +
+      '<button onclick="cmd(\'toggle:hidden\')">Show hidden items instead</button>';
+  } else if (!p.items.length) {
+    if (p.path.charAt(0) === "#") {
+      h = '<div class="big">&#128465;</div><div class="t">Recycle Bin is empty</div><div>Items you delete are kept here until you empty the Bin.</div>';
+    } else if (/^[a-z]:\\?$/i.test(p.path)) {
+      h = '<div class="big">&#9678;</div><div class="t">Insert a disc</div><div>Insert a disc into ' + esc(p.path) + '.</div>';
+    } else {
+      h = '<div class="big">&#128193;</div><div class="t">This folder is empty.</div><div>Press Ctrl+Shift+N to create a new folder here.</div>';
+    }
+  }
+  if (!h) { el.style.display = "none"; el.innerHTML = ""; return; }
+  el.innerHTML = h;
+  el.style.display = "block";
+}
+
+function imgFail(el) {
+  var box = document.createElement("div");
+  box.className = "box";
+  box.innerHTML = '<div style="color:#6e6e6e;font-size:12px">Preview unavailable</div>';
+  if (el.parentNode) el.parentNode.replaceChild(box, el);
+}
+
+function renderPreview() {
+  var el = $("pvbody");
+  if (!state.preview) return;
+  var it = selectedItem();
+  if (!it) {
+    el.innerHTML = '<div style="text-align:center;color:#5f6368;padding:40px 6px">' +
+      '<div style="font-size:26px;color:#b8b8b8">&#8681;</div>' +
+      '<div style="font-size:12.5px;margin-top:6px">Select a file to preview it</div>' +
+      '<div style="font-size:11.5px;color:#8a8a8a">Space opens DirectLook for the selected item.</div></div>';
+    return;
+  }
+  var h = "";
+  if (isImage(it.name) && !it.folder) {
+    h += '<img src="' + fileUrl(it.path) + '" onerror="imgFail(this)" />';
+  } else if (isText(it.name) && !it.folder) {
+    h += '<pre>' + esc(readText(it.path, 4000)) + '</pre>';
+  } else {
+    h += '<div class="box">' + iconHtml(it, 3) + '<div style="margin-top:12px;color:#5f6368;font-size:12px">' +
+      (it.folder && !isArchive(it.name) ? "Folder \u2014 " + (p_count(it)) + " items" : "No preview available") + '</div></div>';
+  }
+  h += '<div id="pvname">' + esc(it.name) + '</div><div id="pvtype">' + esc(typeOf(it)) + '</div>';
+  if (!it.folder && !isText(it.name) && !isImage(it.name)) {
+    h += '<button class="cmd" style="border:1px solid #cccccc;width:100%" onclick="lookOpenSel()">Open with DirectLook</button>';
+  }
+  h += '<div id="pvdl" style="margin-top:10px">' +
+    '<div class="r"><b>Type</b><span>' + esc(typeOf(it)) + '</span></div>' +
+    '<div class="r"><b>Size</b><span>' + esc(fmtSize(it.size)) + (it.size ? " (" + it.size.toLocaleString() + " bytes)" : "") + '</span></div>' +
+    '<div class="r"><b>Modified</b><span>' + esc(fmtDate(it.date)) + '</span></div>' +
+    '<div class="r"><b>Location</b><span>' + esc(pane().path) + '</span></div></div>';
+  el.innerHTML = h;
+}
+
+function p_count(it) {
+  var res = readItems(it.path);
+  return res.total;
+}
+
+function readText(path, max) {
+  try {
+    var f = FS.OpenTextFile(path, 1, false, -2);
+    var s = f.Read(max);
+    f.Close();
+    return s;
+  } catch (e) {
+    return "This file cannot be read as text.\r\n\r\n" + e.message;
+  }
+}
+
+function renderStatus() {
+  var p = pane();
+  var selSize = 0, i;
+  for (i = 0; i < p.sel.length; i++) {
+    for (var j = 0; j < p.items.length; j++) if (p.items[j].path === p.sel[i]) selSize += p.items[j].size || 0;
+  }
+  var left;
+  if (p.sel.length) {
+    left = "<b>" + p.sel.length + "</b> item" + (p.sel.length > 1 ? "s" : "") + " selected <i>" + esc(fmtSize(selSize)) + "</i>";
+  } else {
+    left = "<b>" + p.items.length + "</b> item" + (p.items.length === 1 ? "" : "s") +
+      (p.total > p.items.length ? " <i>of " + p.total + " (showing first " + MAX_ROWS + ")</i>" : "") +
+      "<i>" + esc(p.path.charAt(0) === "#" ? pseudoName(p.path) : p.path) + "</i>";
+  }
+  var pct = Math.min(100, state.ram / 2048 * 100);
+  var right = "opened in " + state.elapsed + " ms" +
+    '<span class="bar"><i style="width:' + Math.max(pct, 0.8) + '%"></i></span>' +
+    "RAM <b>" + state.ram.toFixed(1) + " MB</b> / 2048 MB";
+  $("stl").innerHTML = left;
+  $("str").innerHTML = right;
+}
+
+/* ------------------------------ memory ------------------------------ */
+
+function updateRam() {
+  var bytes = 0;
+  try {
+    var wmi = GetObject("winmgmts:{impersonationLevel=impersonate}!\\\\.\\root\\cimv2");
+    var col = wmi.ExecQuery("SELECT WorkingSetSize FROM Win32_Process WHERE Name='mshta.exe'");
+    var e = new Enumerator(col);
+    var total = 0, count = 0;
+    for (; !e.atEnd(); e.moveNext()) { total += e.item().WorkingSetSize; count++; }
+    if (count > 0) bytes = total;
+  } catch (err) { bytes = 0; }
+  if (bytes > 0) state.ram = Math.round(bytes / 1048576 * 10) / 10;
+  $("ramval").innerHTML = state.ram.toFixed(1) + " MB";
+  var pct = Math.min(100, state.ram / 2048 * 100);
+  $("ramfill").style.width = Math.max(pct, 0.6) + "%";
+  renderStatus();
+}
+/* =====================================================================
+   rustyfiles-lite for Windows 10 \u2014 actions, menus, dialogs, shortcuts
+   ===================================================================== */
+
+function jsStr(s) { return String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
+
+/* ------------------------------ toast ------------------------------ */
+
+function toast(msg, label, fn) {
+  var box = $("toasts");
+  if (!box) return;
+  var d = document.createElement("div");
+  d.className = "toast";
+  d.innerHTML = "<div>" + esc(msg) + "</div>";
+  if (label) {
+    var b = document.createElement("button");
+    b.innerHTML = esc(label);
+    b.onclick = function () { if (fn) fn(); if (d.parentNode) d.parentNode.removeChild(d); };
+    d.appendChild(b);
+  }
+  box.appendChild(d);
+  window.setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, label ? 9000 : 5200);
+}
+
+/* ------------------------------ undo ------------------------------ */
+
+function pushUndo(label, fn) {
+  state.undo.push({ label: label, fn: fn });
+  if (state.undo.length > 20) state.undo.shift();
+}
+
+function undo() {
+  if (!state.undo.length) { toast("Nothing to undo."); return; }
+  var u = state.undo.pop();
+  try { u.fn(); } catch (e) { toast("Undo failed: " + e.message); }
+  reload();
+  toast("Undid: " + u.label);
+}
+
+function reload() {
+  loadPane(0);
+  if (state.dual && state.panes.length > 1) loadPane(1);
+  renderAll();
+}
+
+function refresh() { reload(); toast("Folder refreshed."); }
+
+/* ------------------------------ commands ------------------------------ */
+
+function cmd(c) {
+  if (c === "cut") clipIt("cut");
+  else if (c === "copy") clipIt("copy");
+  else if (c === "paste") paste();
+  else if (c === "rename") startRename();
+  else if (c === "delete") del();
+  else if (c === "props") dlgProps();
+  else if (c === "undo") undo();
+  else if (c === "palette") openPalette();
+  else if (c.indexOf("view:") === 0) setView(c.substring(5));
+  else if (c.indexOf("toggle:") === 0) toggle(c.substring(7));
+}
+
+function setView(v) { state.view = v; renderAll(); }
+
+function toggle(w) {
+  if (w === "preview") state.preview = !state.preview;
+  else if (w === "hidden") { state.hidden = !state.hidden; reload(); return; }
+  else if (w === "dual") {
+    state.dual = !state.dual;
+    if (state.dual && state.panes.length < 2) {
+      state.panes.push(newPane(pane().path));
+      loadPane(state.panes.length - 1);
+    }
+  } else if (w === "nav") state.nav = !state.nav;
+  else if (w === "theme") state.theme = state.theme === "dark" ? "light" : "dark";
+  applyBody();
+  renderAll();
+}
+
+function sortBy(key) {
+  var p = pane();
+  if (p.sort.key === key) p.sort.dir = p.sort.dir === "asc" ? "desc" : "asc";
+  else { p.sort.key = key; p.sort.dir = "asc"; }
+  applyFilter(state.active);
+  renderList(state.active);
+  renderButtons();
+}
+
+function toggleSortDir() {
+  var p = pane();
+  p.sort.dir = p.sort.dir === "asc" ? "desc" : "asc";
+  applyFilter(state.active);
+  renderList(state.active);
+  renderButtons();
+}
+
+/* ------------------------------ clipboard ------------------------------ */
+
+function clipIt(mode) {
+  var p = pane();
+  if (!p.sel.length) { toast("Select one or more items first."); return; }
+  if (p.path === BIN && mode === "cut") { toast("You can't cut items out of the Recycle Bin."); return; }
+  state.clip = { mode: mode, paths: p.sel.slice(0), from: p.path };
+  toast(p.sel.length + " item" + (p.sel.length > 1 ? "s" : "") + " " + (mode === "cut" ? "cut" : "copied") + " to the clipboard.");
+  renderList(state.active);
+}
+
+function paste() {
+  if (!state.clip) { toast("The clipboard is empty \u2014 copy or cut something first."); return; }
+  var p = pane();
+  if (p.path.charAt(0) === "#") { toast("You can't paste items into this location."); return; }
+  if (state.clip.mode === "cut" && state.clip.from === p.path) { toast("You can't paste into the same folder."); return; }
+  var target = p.path, i, ok = 0, bad = 0;
+  var moved = [];
+  for (i = 0; i < state.clip.paths.length; i++) {
+    var src = state.clip.paths[i];
+    var isFile = false, isDir = false;
+    try { isFile = FS.FileExists(src); isDir = FS.FolderExists(src); } catch (e) {}
+    if (!isFile && !isDir) { bad++; continue; }
+    try {
+      if (state.clip.mode === "copy") {
+        if (isFile) FS.CopyFile(src, target + "\\", false); else FS.CopyFolder(src, target + "\\", false);
+      } else {
+        if (isFile) FS.MoveFile(src, target + "\\"); else FS.MoveFolder(src, target + "\\");
+        moved.push({ name: FS.GetFileName(src), from: state.clip.from });
+      }
+      ok++;
+    } catch (e2) { bad++; }
+  }
+  if (ok) {
+    if (state.clip.mode === "copy" && state.clip.from !== target) {
+      var copied = state.clip.paths.slice(0);
+      pushUndo("Paste", function () {
+        for (var i2 = 0; i2 < copied.length; i2++) {
+          var dst = FS.BuildPath(target, FS.GetFileName(copied[i2]));
+          try { if (FS.FileExists(dst)) FS.DeleteFile(dst, true); else if (FS.FolderExists(dst)) FS.DeleteFolder(dst, true); } catch (e) {}
+        }
+      });
+    } else if (state.clip.mode === "cut") {
+      pushUndo("Move", function () {
+        for (var i3 = 0; i3 < moved.length; i3++) {
+          var from = FS.BuildPath(target, moved[i3].name);
+          try { if (FS.FileExists(from)) FS.MoveFile(from, moved[i3].from + "\\"); else if (FS.FolderExists(from)) FS.MoveFolder(from, moved[i3].from + "\\"); } catch (e) {}
+        }
+      });
+    }
+  }
+  if (state.clip.mode === "cut") state.clip = null;
+  reload();
+  toast(ok + " item" + (ok === 1 ? "" : "s") + " " + (state.clip && state.clip.mode === "copy" ? "copied" : "moved") +
+    " to " + FS.GetFileName(target) + (bad ? " \u2014 " + bad + " failed (name already exists?)" : ""),
+    "Undo", function () { undo(); });
+}
+
+/* ------------------------------ create / rename / delete ------------------------------ */
+
+function uniquePath(folder, base) {
+  var p = FS.BuildPath(folder, base);
+  if (!FS.FileExists(p) && !FS.FolderExists(p)) return p;
+  var dot = base.lastIndexOf(".");
+  var stem = dot > 0 ? base.substring(0, dot) : base;
+  var ext = dot > 0 ? base.substring(dot) : "";
+  var n = 2, c;
+  do {
+    c = FS.BuildPath(folder, stem + " (" + n + ")" + ext);
+    n++;
+  } while (FS.FileExists(c) || FS.FolderExists(c));
+  return c;
+}
+
+function newFolder() {
+  var p = pane();
+  if (p.path.charAt(0) === "#") { toast("You can't create new items in the Recycle Bin."); return; }
+  var path = uniquePath(p.path, "New folder");
+  try { FS.CreateFolder(path); } catch (e) { toast("Cannot create folder: " + e.message); return; }
+  pushUndo("New folder", function () { if (FS.FolderExists(path)) FS.DeleteFolder(path, true); });
+  reload();
+  startRenamePath(path);
+}
+
+function newFile(kind, base) {
+  var p = pane();
+  if (p.path.charAt(0) === "#") { toast("You can't create new items in the Recycle Bin."); return; }
+  var path = uniquePath(p.path, base);
+  try {
+    var f = FS.CreateTextFile(path, true);
+    f.WriteLine(kind === "bmp" ? "" : "rustyfiles-lite \u2014 new " + kind + " document.");
+    f.Close();
+  } catch (e) { toast("Cannot create file: " + e.message); return; }
+  pushUndo("New " + kind + " file", function () { if (FS.FileExists(path)) FS.DeleteFile(path, true); });
+  reload();
+  startRenamePath(path);
+}
+
+function startRename() {
+  var p = pane();
+  if (p.sel.length !== 1) { toast("Select a single item to rename (F2)."); return; }
+  startRenamePath(p.sel[0]);
+}
+
+function startRenamePath(path) {
+  state.renaming = null; /* finish any pending rename before the DOM is rebuilt */
+  var p = pane();
+  var idx = -1, i;
+  for (i = 0; i < p.items.length; i++) if (p.items[i].path === path) idx = i;
+  if (idx < 0) return;
+  p.sel = [path];
+  renderList(state.active);
+  var row = document.getElementById("row_" + state.active + "_" + idx);
+  if (!row) return;
+  var target = null;
+  if (row.cells && row.cells.length) target = row.cells[0];
+  else {
+    var divs = row.getElementsByTagName("div");
+    target = divs.length ? divs[0] : row;
+  }
+  var oldName = path.charAt(0) === "#" ? path : FS.GetFileName(path);
+  state.renaming = path;
+  target.innerHTML = '<input class="ren" id="reninput" />';
+  var inp = $("reninput");
+  if (!inp) { state.renaming = null; return; }
+  inp.value = oldName;
+  inp.focus();
+  try {
+    var dot = oldName.lastIndexOf(".");
+    if (inp.setSelectionRange) inp.setSelectionRange(0, dot > 0 ? dot : oldName.length);
+    else inp.select();
+  } catch (e) {}
+  inp.onkeydown = function (ev) {
+    ev = ev || window.event;
+    var k = ev.keyCode;
+    if (k === 13) { commitRename(); if (ev.preventDefault) ev.preventDefault(); ev.returnValue = false; }
+    else if (k === 27) { cancelRename(); if (ev.preventDefault) ev.preventDefault(); ev.returnValue = false; }
+    if (ev.cancelBubble !== undefined) ev.cancelBubble = true;
+    return true;
+  };
+  inp.onblur = function () { if (state.renaming) commitRename(); };
+}
+
+function commitRename() {
+  if (!state.renaming) return;
+  var path = state.renaming;
+  state.renaming = null;
+  var inp = $("reninput");
+  if (!inp) { reload(); return; }
+  var newName = String(inp.value).replace(/[\\\/:*?"<>|]/g, "").replace(/^\s+|\s+$/g, "");
+  while (newName.charAt(0) === ".") newName = newName.substring(1);
+  var parent = null, oldName = "";
+  try { parent = FS.GetParentFolderName(path); oldName = FS.GetFileName(path); } catch (e) {}
+  if (!parent) { reload(); return; }
+  if (!newName || newName === oldName) { reload(); return; }
+  var newPath = FS.BuildPath(parent, newName);
+  try {
+    if (FS.FileExists(newPath) || FS.FolderExists(newPath)) {
+      toast("\u201C" + newName + "\u201D already exists in this folder.");
+      reload(); return;
+    }
+    if (FS.FileExists(path)) FS.MoveFile(path, newPath); else FS.MoveFolder(path, newPath);
+  } catch (e2) {
+    toast("Cannot rename: " + e2.message);
+    reload(); return;
+  }
+  pushUndo("Rename", function () {
+    try { if (FS.FileExists(newPath)) FS.MoveFile(newPath, path); else if (FS.FolderExists(newPath)) FS.MoveFolder(newPath, path); } catch (e) {}
+  });
+  reload();
+  toast("Renamed to \u201C" + newName + "\u201D");
+}
+
+function cancelRename() { state.renaming = null; reload(); }
+
+function del() {
+  var p = pane();
+  if (!p.sel.length) { toast("Select an item to delete."); return; }
+  if (p.path === BIN) { toast("The Recycle Bin is read-only here \u2014 empty it from Windows instead."); return; }
+  var bin = null;
+  try { bin = SHELL.NameSpace(10); } catch (e) { bin = null; }
+  if (!bin) { toast("The Recycle Bin is not available on this machine."); return; }
+  var ok = 0, bad = 0, i;
+  var names = p.sel.slice(0);
+  for (i = 0; i < names.length; i++) {
+    var full = names[i];
+    var parent = null, nm = "";
+    try { parent = FS.GetParentFolderName(full); nm = FS.GetFileName(full); } catch (e2) { bad++; continue; }
+    var src = null;
+    try {
+      var pns = parent ? SHELL.NameSpace(parent) : null;
+      if (pns) src = pns.ParseName(nm);
+    } catch (e3) {}
+    if (!src) { bad++; continue; }
+    try { bin.MoveHere(src); ok++; } catch (e4) { bad++; }
+  }
+  state.clip = null;
+  reload();
+  if (ok) toast(ok + " item" + (ok === 1 ? "" : "s") + " moved to the Recycle Bin. Restore it there if you need it back.");
+  if (bad) toast(bad + " item" + (bad === 1 ? "" : "s") + " could not be deleted \u2014 access denied.");
+}
+
+function searchHere() {
+  var q = $("q").value;
+  if (!q) {
+    state.query = ""; state.searching = false; reload(); return;
+  }
+  state.query = q;
+  var root = pane().path;
+  if (root.charAt(0) === "#") { applyFilter(state.active); renderList(state.active); return; }
+  var out = [], budget = { n: 0 }, t0 = new Date().getTime();
+  walkFolder(root, q.toLowerCase(), out, budget, t0);
+  var p = pane();
+  p.all = out;
+  p.items = sortItems(out.slice(0), p.sort);
+  p.total = out.length;
+  p.denied = false;
+  state.searching = true;
+  renderList(state.active);
+  renderStatus();
+  toast("Found " + out.length + " match" + (out.length === 1 ? "" : "es") + " under " + root +
+    (budget.n >= 3000 || new Date().getTime() - t0 > 1400 ? " \u2014 search stopped at the time limit." : ""));
+}
+
+function walkFolder(dir, q, out, budget, t0) {
+  if (out.length >= 200 || budget.n >= 3000 || new Date().getTime() - t0 > 1400) return;
+  var f = null;
+  try { f = FS.GetFolder(dir); } catch (e) { return; }
+  var e2, files;
+  try { files = new Enumerator(f.Files); } catch (e3) { files = null; }
+  if (files) {
+    for (; !files.atEnd(); files.moveNext()) {
+      if (out.length >= 200 || budget.n >= 3000 || new Date().getTime() - t0 > 1400) return;
+      budget.n++;
+      var file = files.item();
+      if (String(file.Name).toLowerCase().indexOf(q) >= 0) {
+        var d = null;
+        try { d = new Date(file.DateLastModified); if (isNaN(d.getTime())) d = null; } catch (e4) {}
+        out.push({ name: String(file.Name), path: String(file.Path), folder: false, size: file.Size, date: d, type: "" });
+      }
+    }
+  }
+  var subs;
+  try { subs = new Enumerator(f.SubFolders); } catch (e5) { subs = null; }
+  if (subs) {
+    for (; !subs.atEnd(); subs.moveNext()) {
+      if (out.length >= 200 || budget.n >= 3000 || new Date().getTime() - t0 > 1400) return;
+      budget.n++;
+      var sub = subs.item();
+      if (String(sub.Name).toLowerCase().indexOf(q) >= 0) {
+        out.push({ name: String(sub.Name), path: String(sub.Path), folder: true, size: 0, date: null, type: "File folder" });
+      }
+      walkFolder(String(sub.Path), q, out, budget, t0);
+    }
+  }
+}
+
+/* ------------------------------ menus ------------------------------ */
+
+function paintMenu(items, x, y) {
+  menuActions = [];
+  var h = "", i;
+  for (i = 0; i < items.length; i++) {
+    var it = items[i];
+    if (it.sep) { h += '<div class="msep"></div>'; menuActions.push(null); continue; }
+    menuActions.push(it.dis ? null : it.f);
+    h += '<div class="mi"' + (it.dis ? "" : ' onclick="menuRun(' + i + ')"') + '>' + esc(it.t) +
+      (it.chk ? '<span style="float:right;color:#0078d7">&#10003;</span>' : '') + '</div>';
+  }
+  var m = $("menu");
+  m.innerHTML = h;
+  m.style.display = "block";
+  var w = m.offsetWidth, hh = m.offsetHeight;
+  var cw = document.documentElement.clientWidth, ch = document.documentElement.clientHeight;
+  if (x + w > cw - 6) x = cw - w - 6;
+  if (y + hh > ch - 6) y = Math.max(4, y - hh);
+  m.style.left = Math.max(4, x) + "px";
+  m.style.top = y + "px";
+}
+
+function menuRun(i) {
+  hideMenu();
+  var f = menuActions[i];
+  if (f) window.setTimeout(f, 0);
+}
+
+function hideMenu() { var m = $("menu"); if (m) m.style.display = "none"; }
+
+function showMenu(kind, ev) {
+  ev = ev || window.event;
+  if (ev.preventDefault) ev.preventDefault();
+  ev.returnValue = false;
+  var items = [], i;
+  if (kind === "new") {
+    items = [
+      { t: "Folder", f: newFolder },
+      { t: "Text document", f: function () { newFile("txt", "New Text Document.txt"); } },
+      { t: "Bitmap image", f: function () { newFile("bmp", "New Bitmap Image.bmp"); } },
+      { t: "Shortcut", dis: true }
+    ];
+  } else if (kind === "sort") {
+    var keys = [["name", "Name"], ["date", "Date modified"], ["type", "Type"], ["size", "Size"]];
+    for (i = 0; i < keys.length; i++) {
+      (function (k, label) {
+        items.push({ t: label, chk: pane().sort.key === k, f: function () { sortBy(k); } });
+      })(keys[i][0], keys[i][1]);
+    }
+    items.push({ sep: true });
+    items.push({ t: pane().sort.dir === "asc" ? "Sort descending" : "Sort ascending", f: toggleSortDir });
+  } else if (kind === "help") {
+    items = [
+      { t: "About rustyfiles-lite", f: dlgAbout },
+      { t: "Keyboard shortcuts", f: dlgKeys },
+      { t: "Open the GitHub repository", f: openGithub },
+      { sep: true },
+      { t: "Download this app again", f: function () { toast("rustyfiles-lite.hta is already on this PC \u2014 check your Downloads folder."); } }
+    ];
+  }
+  paintMenu(items, ev.clientX, ev.clientY);
+  return false;
+}
+
+function rowMenu(pi, i, ev) {
+  ev = ev || window.event;
+  if (ev.preventDefault) ev.preventDefault();
+  if (ev.cancelBubble !== undefined) ev.cancelBubble = true;
+  ev.returnValue = false;
+  var changed = state.active !== pi;
+  state.active = pi;
+  if (changed) renderAll();
+  var it = itemByIndex(pi, i);
+  if (!it) return false;
+  var p = state.panes[pi];
+  if (p.sel.indexOf(it.path) < 0) { p.sel = [it.path]; p.anchor = it.path; renderList(pi); renderPreview(); renderStatus(); }
+  var isBin = p.path === BIN;
+  var items = [
+    { t: it.folder && !isArchive(it.name) ? "Open" : "Open with Windows", f: function () { rowOpen(pi, i); } },
+    { t: "Open with DirectLook (Space)", dis: it.folder && !isArchive(it.name), f: function () { lookOpenSel(); } },
+    { t: "Open in new tab", dis: !(it.folder || isArchive(it.name)), f: function () { state.panes.push(newPane(it.path)); loadPane(state.panes.length - 1); state.active = state.panes.length - 1; renderAll(); } },
+    { sep: true },
+    { t: "Cut", dis: isBin, f: function () { clipIt("cut"); } },
+    { t: "Copy", dis: isBin, f: function () { clipIt("copy"); } },
+    { t: "Paste", dis: !state.clip, f: paste },
+    { sep: true },
+    { t: "Rename (F2)", dis: isBin, f: startRename },
+    { t: isBin ? "Delete permanently" : "Delete", dis: isBin, f: del },
+    { sep: true },
+    { t: "Properties", f: dlgProps }
+  ];
+  paintMenu(items, ev.clientX, ev.clientY);
+  return false;
+}
+
+function navMenu(path, ev) {
+  ev = ev || window.event;
+  if (ev.preventDefault) ev.preventDefault();
+  if (ev.cancelBubble !== undefined) ev.cancelBubble = true;
+  ev.returnValue = false;
+  var items = [
+    { t: "Open", f: function () { navigate(path, state.active); } },
+    { t: "Open in new tab", f: function () { state.panes.push(newPane(path)); loadPane(state.panes.length - 1); state.active = state.panes.length - 1; renderAll(); } },
+    { sep: true },
+    { t: "Refresh", f: refresh },
+    { t: "Properties", f: dlgProps }
+  ];
+  paintMenu(items, ev.clientX, ev.clientY);
+  return false;
+}
+
+function bgMenu(pi, ev) {
+  ev = ev || window.event;
+  if (ev.preventDefault) ev.preventDefault();
+  if (ev.cancelBubble !== undefined) ev.cancelBubble = true;
+  ev.returnValue = false;
+  if (state.active !== pi) { state.active = pi; renderAll(); }
+  var items = [
+    { t: "New folder", f: newFolder },
+    { t: "New text document", f: function () { newFile("txt", "New Text Document.txt"); } },
+    { sep: true },
+    { t: "Paste", dis: !state.clip, f: paste },
+    { t: "Select all", f: selectAll },
+    { sep: true },
+    { t: "Refresh", f: refresh },
+    { t: pane().path === BIN ? "Empty Recycle Bin" : "Properties", f: pane().path === BIN ? emptyBin : dlgProps }
+  ];
+  paintMenu(items, ev.clientX, ev.clientY);
+  return false;
+}
+
+function emptyBin() {
+  var items = [];
+  try {
+    var ns = SHELL.NameSpace(10);
+    var col = ns.Items();
+    for (var i = 0; i < col.Count; i++) items.push(col.Item(i));
+  } catch (e) {}
+  if (!items.length) { toast("The Recycle Bin is already empty."); return; }
+  var n = 0;
+  for (var j = 0; j < items.length; j++) {
+    try { items[j].InvokeVerb("delete"); n++; } catch (e2) {}
+  }
+  reload();
+  toast(n ? "Asked Windows to empty the Recycle Bin (" + n + " items)." : "Could not empty the Recycle Bin.");
+}
+
+/* ------------------------------ dialogs ------------------------------ */
+
+function hideAll() {
+  $("scrim").style.display = "none";
+  $("dlg").style.display = "none";
+  $("palette").style.display = "none";
+  $("look").style.display = "none";
+  hideMenu();
+}
+
+function dlg(title, body, foot) {
+  $("dlgtitle").innerHTML = title;
+  $("dlgbody").innerHTML = body;
+  $("dlgfoot").innerHTML = foot || '<button onclick="hideAll()">Close</button>';
+  $("scrim").style.display = "block";
+  $("dlg").style.display = "block";
+}
+
+function openGithub() {
+  try { WSH.Run("https://github.com/gelenmedya/rustyfiles", 1, false); }
+  catch (e) { toast("Open https://github.com/gelenmedya/rustyfiles in your browser."); }
+}
+
+function dlgAbout() {
+  var body =
+    '<div class="hero"><div class="b">rustyfiles-lite 0.3.0 &#183; win10-x64</div>' +
+    '<div class="n">' + state.ram.toFixed(1) + ' MB</div>' +
+    '<div class="t">the live working set of this window, read from the task manager\u2019s own numbers. Ceiling for this build: 2048 MB.</div></div>' +
+    '<h3>Requirements</h3>' +
+    '<span class="req"><b>Operating system</b>Windows 10, version 1809 or newer, x64 \u2014 and nothing else.</span>' +
+    '<span class="req"><b>Memory</b>512 MB free to run; 2 GB ceiling enforced by the app.</span>' +
+    '<span class="req"><b>Disk</b>One file, about 90 KB. No installer, no runtime to download.</span>' +
+    '<span class="req"><b>Runtime</b>None \u2014 no Electron, no WebView2, no .NET. It runs on Windows\u2019 own mshta engine.</span>' +
+    '<span class="req"><b>What it touches</b>Your real files, through the Windows Shell. Nothing is sent anywhere.</span>' +
+    '<h3>Install / share</h3>' +
+    '<pre class="cmdpre">rustyfiles-lite.hta  \u2014 double-click to run, no install\n\n# keep it with your other tools\nwinget import apps.json\n\n# or clone the source\ngit clone https://github.com/gelenmedya/rustyfiles-lite.git</pre>' +
+    '<h3>Source</h3>' +
+    '<span class="req"><b>Upstream</b>github.com/gelenmedya/rustyfiles (MIT) \u2014 tabs, dual panes, DirectLook.</span>' +
+    '<span class="req"><b>This build</b>rustyfiles-lite \u2014 Windows 10 only, cut down for a 2 GB machine.</span>' +
+    '<p dir="rtl" lang="ar" style="margin:12px 0 0;font-size:12.5px;line-height:1.7;color:#5f6368">' +
+    '\u0647\u0630\u0627 \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062c \u0645\u062e\u0635\u0635 \u0644\u0623\u0646\u0638\u0645\u0629 \u0648\u064a\u0646\u062f\u0648\u0632 10 \u0641\u0642\u0637\u060c \u0645\u0644\u0641 \u0648\u0627\u062d\u062f \u064a\u0639\u0645\u0644 \u0645\u0628\u0627\u0634\u0631\u0629 \u0628\u062f\u0648\u0646 \u062a\u062b\u0628\u064a\u062a\u060c \u0648\u064a\u0633\u062a\u062e\u062f\u0645 \u0623\u0642\u0644 \u0645\u0646 2 \u062c\u064a\u062c\u0627\u0628\u0627\u064a\u062a \u0645\u0646 \u0627\u0644\u0631\u0627\u0645.</p>';
+  var foot = '<button onclick="openGithub()">View on GitHub</button><button class="pri" onclick="hideAll()">Close</button>';
+  dlg("About rustyfiles-lite", body, foot);
+}
+
+function dlgKeys() {
+  var rows = [
+    ["Ctrl+T / Ctrl+W", "New tab / close tab"],
+    ["Ctrl+L or Alt+D", "Edit the address"],
+    ["Ctrl+F", "Search this folder"],
+    ["F1 or Ctrl+Shift+P", "Command palette"],
+    ["Ctrl+Shift+1\u20264", "Details, grid, list, cards"],
+    ["Ctrl+Shift+D", "Dual pane"],
+    ["F6", "Switch pane"],
+    ["Alt+P", "Preview pane"],
+    ["Space", "DirectLook preview"],
+    ["F2", "Rename"],
+    ["Delete", "Send to the Recycle Bin"],
+    ["Ctrl+Z", "Undo"],
+    ["Ctrl+C / X / V", "Copy / cut / paste"],
+    ["Ctrl+A", "Select all"],
+    ["Ctrl+H", "Show hidden items"],
+    ["Alt+\u2190 / \u2192", "Back / forward"],
+    ["Backspace", "Up one level"],
+    ["F5", "Refresh"]
+  ];
+  var h = '<table class="keys">';
+  for (var i = 0; i < rows.length; i++) h += "<tr><td>" + esc(rows[i][0]) + "</td><td>" + esc(rows[i][1]) + "</td></tr>";
+  h += "</table>";
+  dlg("Keyboard shortcuts", h);
+}
+
+function dlgProps() {
+  var p = pane();
+  var it = selectedItem();
+  var target = it;
+  if (!target) {
+    target = { name: p.path.charAt(0) === "#" ? pseudoName(p.path) : (FS.GetFileName(p.path) || p.path), path: p.path, folder: true, size: 0, date: null, type: "File folder" };
+  }
+  var files = 0, folders = 0;
+  if (target.folder && !isArchive(target.name)) {
+    try {
+      var f = FS.GetFolder(target.path);
+      var ef = new Enumerator(f.Files); for (; !ef.atEnd(); ef.moveNext()) files++;
+      var ed = new Enumerator(f.SubFolders); for (; !ed.atEnd(); ed.moveNext()) folders++;
+    } catch (e) {}
+  }
+  var body =
+    '<div style="display:block;margin-bottom:10px">' + iconHtml(target, 2.6) +
+    '<span style="font-size:14px;font-weight:bold;margin-left:12px;vertical-align:6px">' + esc(target.name) + '</span></div>' +
+    '<span class="req"><b>Type</b>' + esc(typeOf(target)) + '</span>' +
+    '<span class="req"><b>Location</b>' + esc(p.path) + '</span>' +
+    '<span class="req"><b>Size</b>' + esc(fmtSize(target.size)) + (target.size ? " (" + target.size.toLocaleString() + " bytes)" : "") + '</span>' +
+    (target.folder && !isArchive(target.name) ? '<span class="req"><b>Contains</b>' + files + " files, " + folders + " folders</span>" : "") +
+    '<span class="req"><b>Modified</b>' + esc(fmtDate(target.date)) + '</span>' +
+    '<span class="req"><b>Attributes</b>Read-only \u2713 &nbsp; Hidden \u2713 &nbsp; System ' + ((target.path.indexOf("System32") >= 0) ? "\u2713" : "\u2014") + '</span>';
+  dlg(esc(target.name) + " Properties", body, '<button onclick="hideAll()">OK</button><button onclick="hideAll()">Cancel</button>');
+}
+
+/* ------------------------------ DirectLook ------------------------------ */
+
+function lookOpenSel() {
+  var p = pane();
+  if (!p.sel.length) { toast("Select an item to preview."); return; }
+  var idx = -1;
+  for (var i = 0; i < p.items.length; i++) if (p.items[i].path === p.sel[0]) idx = i;
+  if (idx < 0) return;
+  lookIdx = idx;
+  showLook();
+}
+
+function showLook() {
+  var p = pane();
+  var it = p.items[lookIdx];
+  if (!it) { hideAll(); return; }
+  $("looktitle").innerHTML = esc(it.name) + ' <span style="font-weight:normal;color:#9fb6cc;font-size:12px">' + esc(typeOf(it)) + " &#183; " + esc(fmtSize(it.size)) + "</span>";
+  var h = "";
+  if (isImage(it.name) && !it.folder) h = '<img src="' + fileUrl(it.path) + '" onerror="imgFail(this)" />';
+  else if (isText(it.name) && !it.folder) h = "<pre>" + esc(readText(it.path, 8000)) + "</pre>";
+  else if (it.folder && !isArchive(it.name)) h = '<div class="np">' + iconHtml(it, 4) + '<div style="margin-top:12px">Folder \u2014 ' + p_count(it) + " items</div></div>";
+  else h = '<div class="np">' + iconHtml(it, 4) +
+    '<div style="margin-top:14px">No preview available</div>' +
+    '<div style="font-size:12px;color:#9fb6cc;margin-top:6px;max-width:460px">rustyfiles-lite has no decoder for &quot;.' + esc(extOf(it.name)) +
+    "&quot; \u2014 double-click opens it with its registered Windows application.</div></div>";
+  $("lookbody").innerHTML = h;
+  $("scrim").style.display = "none";
+  $("look").style.display = "block";
+}
+
+function lookStep(d) {
+  var p = pane();
+  if (!p.items.length) return;
+  lookIdx = (lookIdx + d + p.items.length) % p.items.length;
+  showLook();
+}
+
+/* ------------------------------ command palette ------------------------------ */
+
+function paletteItems() {
+  var list = [], i;
+  function cmdItem(t, k, f) { list.push({ t: t, k: k, f: f }); }
+  cmdItem("New folder", "Ctrl+Shift+N", newFolder);
+  cmdItem("New text document", "", function () { newFile("txt", "New Text Document.txt"); });
+  cmdItem("Toggle preview pane", "Alt+P", function () { toggle("preview"); });
+  cmdItem("Toggle dual pane", "Ctrl+Shift+D", function () { toggle("dual"); });
+  cmdItem("Toggle navigation pane", "", function () { toggle("nav"); });
+  cmdItem("Show hidden items", "Ctrl+H", function () { toggle("hidden"); });
+  cmdItem("Switch light / dark theme", "", function () { toggle("theme"); });
+  cmdItem("Details view", "Ctrl+Shift+1", function () { setView("details"); });
+  cmdItem("Grid view", "Ctrl+Shift+2", function () { setView("grid"); });
+  cmdItem("List view", "Ctrl+Shift+3", function () { setView("list"); });
+  cmdItem("Cards view", "Ctrl+Shift+4", function () { setView("cards"); });
+  cmdItem("Sort by size", "", function () { sortBy("size"); });
+  cmdItem("Select all", "Ctrl+A", selectAll);
+  cmdItem("About rustyfiles-lite", "F1", dlgAbout);
+  cmdItem("Keyboard shortcuts", "", dlgKeys);
+  cmdItem("Open the GitHub repository", "", openGithub);
+  for (i = 0; i < quick.length; i++) {
+    (function (q) { list.push({ t: q.label, k: "folder", f: function () { navigate(q.path, state.active); } }); })(quick[i]);
+  }
+  for (i = 0; i < drives.length; i++) {
+    (function (d) { if (d.ready) list.push({ t: d.label, k: "drive", f: function () { navigate(d.letter + "\\", state.active); } }); })(drives[i]);
+  }
+  list.push({ t: "Recycle Bin", k: "folder", f: function () { navigate(BIN, state.active); } });
+  return list;
+}
+
+function openPalette() {
+  $("scrim").style.display = "block";
+  $("palette").style.display = "block";
+  $("pq").value = "";
+  fillPalette();
+  $("pq").focus();
+}
+
+function fillPalette() {
+  var q = $("pq").value.toLowerCase();
+  var all = paletteItems();
+  paletteRows = [];
+  var h = "", lastSec = null, i;
+  for (i = 0; i < all.length; i++) {
+    var it = all[i];
+    if (q && it.t.toLowerCase().indexOf(q) < 0) continue;
+    var sec = it.k === "folder" || it.k === "drive" ? "Folders" : "Commands";
+    if (sec !== lastSec) { h += '<div class="sec">' + sec + "</div>"; lastSec = sec; }
+    paletteRows.push(it);
+    h += '<div class="pr" data-i="' + (paletteRows.length - 1) + '" onclick="paletteRun(' + (paletteRows.length - 1) + ')">' +
+      esc(it.t) + (it.k && it.k !== "folder" && it.k !== "drive" ? "<em>" + esc(it.k) + "</em>" : "") + "</div>";
+  }
+  if (!paletteRows.length) h = '<div class="sec">Nothing matches \u201C' + esc($("pq").value) + "\u201D</div>";
+  $("plist").innerHTML = h;
+  paletteIdx = 0;
+  markPalette();
+}
+
+function markPalette() {
+  var rows = $("plist").getElementsByTagName("div");
+  for (var i = 0; i < rows.length; i++) {
+    if (rows[i].className === "pr") rows[i].className = (parseInt(rows[i].getAttribute("data-i"), 10) === paletteIdx) ? "pr on" : "pr";
+  }
+}
+
+function paletteRun(i) {
+  var it = paletteRows[i];
+  hideAll();
+  if (it && it.f) window.setTimeout(it.f, 0);
+}
+
+/* ------------------------------ keyboard ------------------------------ */
+
+function keyHandler(ev) {
+  ev = ev || window.event;
+  var k = ev.keyCode;
+  var t = ev.srcElement || ev.target;
+  var typing = !!(t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA"));
+  var ctrl = ev.ctrlKey, alt = ev.altKey, shift = ev.shiftKey;
+  var palOpen = $("palette").style.display === "block";
+  var lookOpen = $("look").style.display === "block";
+  var dlgOpen = $("dlg").style.display === "block";
+
+  function stop() {
+    if (ev.preventDefault) ev.preventDefault();
+    ev.returnValue = false;
+    return false;
+  }
+
+  if (k === 27) {
+    if (palOpen || dlgOpen || lookOpen) { hideAll(); return stop(); }
+    if ($("menu").style.display === "block") { hideMenu(); return stop(); }
+    if (state.renaming) { cancelRename(); return stop(); }
+    if (state.query) { $("q").value = ""; state.query = ""; state.searching = false; reload(); return stop(); }
+    return;
+  }
+
+  if (lookOpen) {
+    if (k === 32) { hideAll(); return stop(); }
+    if (k === 37) { lookStep(-1); return stop(); }
+    if (k === 39) { lookStep(1); return stop(); }
+  }
+
+  if (palOpen) {
+    if (k === 40) { paletteIdx = Math.min(paletteRows.length - 1, paletteIdx + 1); markPalette(); return stop(); }
+    if (k === 38) { paletteIdx = Math.max(0, paletteIdx - 1); markPalette(); return stop(); }
+    if (k === 13) { paletteRun(paletteIdx); return stop(); }
+    if (k !== 9 && !typing) return;
+  }
+
+  if (typing) return;
+
+  if (k === 112 || (ctrl && shift && k === 80)) { openPalette(); return stop(); }
+  if (ctrl && !shift && k === 76) { editPath(); return stop(); }
+  if (alt && k === 68) { editPath(); return stop(); }
+  if (ctrl && !shift && k === 70) { $("q").focus(); $("q").select(); return stop(); }
+  if (ctrl && shift && (k === 49 || k === 50 || k === 51 || k === 52)) {
+    setView(["details", "grid", "list", "cards"][k - 49]); return stop();
+  }
+  if (ctrl && shift && k === 68) { toggle("dual"); return stop(); }
+  if (ctrl && shift && k === 78) { newFolder(); return stop(); }
+  if (ctrl && k === 72) { toggle("hidden"); return stop(); }
+  if (ctrl && k === 65) { selectAll(); return stop(); }
+  if (ctrl && k === 90) { undo(); return stop(); }
+  if (ctrl && k === 84) { addTab(); return stop(); }
+  if (ctrl && k === 87) { closeTab(state.active); return stop(); }
+  if (ctrl && k === 67) { clipIt("copy"); return stop(); }
+  if (ctrl && k === 88) { clipIt("cut"); return stop(); }
+  if (ctrl && k === 86) { paste(); return stop(); }
+  if (k === 113) { startRename(); return stop(); }
+  if (k === 116) { refresh(); return stop(); }
+  if (k === 117) { if (state.dual) { state.active = state.active === 0 ? 1 : 0; renderAll(); } return stop(); }
+  if (k === 46) { del(); return stop(); }
+  if (k === 32) { if (pane().sel.length) lookOpenSel(); return stop(); }
+  if (k === 13) { if (pane().sel.length) rowOpen(state.active, indexOfSel()); return stop(); }
+  if (k === 8) { goUp(); return stop(); }
+  if (alt && k === 37) { goHistory(-1); return stop(); }
+  if (alt && k === 39) { goHistory(1); return stop(); }
+  if (alt && k === 38) { goUp(); return stop(); }
+  if (alt && k === 80) { toggle("preview"); return stop(); }
+  if (alt && k === 13) { dlgProps(); return stop(); }
+  if (k === 40) { moveSel(1, shift); return stop(); }
+  if (k === 38) { moveSel(-1, shift); return stop(); }
+  if (k === 36) { moveSel("home", shift); return stop(); }
+  if (k === 35) { moveSel("end", shift); return stop(); }
+}
+
+function indexOfSel() {
+  var p = pane();
+  for (var i = 0; i < p.items.length; i++) if (p.items[i].path === p.sel[0]) return i;
+  return -1;
+}
+
+/* ------------------------------ init ------------------------------ */
+
+function bindEvents() {
+  $("bback").onclick = function () { goHistory(-1); };
+  $("bfwd").onclick = function () { goHistory(1); };
+  $("bup").onclick = function () { goUp(); };
+  $("bref").onclick = function () { refresh(); };
+
+  $("crumbs").onclick = function (ev) {
+    ev = ev || window.event;
+    var t = ev.srcElement || ev.target;
+    if (t && t.className === "cr") return;
+    editPath();
+  };
+  $("pathedit").onkeydown = function (ev) {
+    ev = ev || window.event;
+    if (ev.keyCode === 13) { commitPath(); }
+    else if (ev.keyCode === 27) { $("pathedit").style.display = "none"; }
+    else return;
+    if (ev.preventDefault) ev.preventDefault();
+    ev.returnValue = false;
+    return false;
+  };
+  $("pathedit").onblur = function () { $("pathedit").style.display = "none"; };
+
+  $("q").onkeyup = function () {
+    state.query = $("q").value;
+    if (state.searching) { state.searching = false; loadPane(state.active); }
+    applyFilter(state.active);
+    renderList(state.active);
+    renderStatus();
+  };
+  $("q").onkeydown = function (ev) {
+    ev = ev || window.event;
+    if (ev.keyCode === 13) { searchHere(); if (ev.preventDefault) ev.preventDefault(); ev.returnValue = false; }
+    else if (ev.keyCode === 27) { $("q").value = ""; state.query = ""; state.searching = false; reload(); if (ev.preventDefault) ev.preventDefault(); }
+    return false;
+  };
+
+  var panesEls = [$("scroll0"), $("tiles0"), $("scroll1"), $("tiles1")];
+  for (var i = 0; i < panesEls.length; i++) {
+    (function (el, idx) {
+      if (!el) return;
+      el.oncontextmenu = function (ev) { return bgMenu(idx > 1 ? 1 : 0, ev); };
+    })(panesEls[i], i);
+  }
+
+  document.onclick = function (ev) {
+    ev = ev || window.event;
+    var t = ev.srcElement || ev.target;
+    var m = $("menu");
+    if (m.style.display === "block" && !(m.contains && m.contains(t))) hideMenu();
+  };
+  document.oncontextmenu = function (ev) {
+    ev = ev || window.event;
+    if (ev.preventDefault) ev.preventDefault();
+    ev.returnValue = false;
+    return false;
+  };
+  document.onkeydown = keyHandler;
+  window.onresize = function () { layoutMain(); };
+}
+
+function boot() {
+  if (BOOT_ERROR) {
+    document.body.innerHTML = '<div style="padding:36px;font-family:Segoe UI,sans-serif;color:#1a1a1a">' +
+      '<h2 style="font-size:18px">rustyfiles-lite could not start</h2>' +
+      "<p>Windows refused to create the Shell objects this program needs (" + esc(BOOT_ERROR.message) +
+      "). Check that Active Scripting is not disabled by group policy, then start the file again.</p></div>";
+    return;
+  }
+  loadKnown();
+  var start = null, i;
+  for (i = 0; i < quick.length; i++) if (quick[i].label === "Documents") start = quick[i].path;
+  if (!start && quick.length) start = quick[0].path;
+  if (!start) start = "C:\\";
+  state.panes = [newPane(start)];
+  loadPane(0);
+  bindEvents();
+  renderAll();
+  updateRam();
+  window.setInterval(updateRam, 4000);
+}
+</script>
+<script language="JScript">
+window.onload = function () {
+  try {
+    boot();
+  } catch (e) {
+    var msg = String(e && e.message ? e.message : e);
+    document.body.innerHTML = '<div style="padding:36px;font-family:Segoe UI,sans-serif">' +
+      '<h2 style="font-size:18px">rustyfiles-lite could not start</h2>' +
+      '<p>The program hit an error while reading your folders:</p>' +
+      '<pre style="background:#f5f5f5;border:1px solid #ddd;padding:12px;white-space:pre-wrap">' +
+      msg.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</pre>" +
+      '<p style="color:#5f6368">Nothing was changed on your disk. Report this at ' +
+      'github.com/gelenmedya/rustyfiles-lite/issues</p></div>';
+  }
+};
+</script>
+</body>
+</html>
